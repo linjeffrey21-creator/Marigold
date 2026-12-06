@@ -1,7 +1,7 @@
 {
   "seed": 42,
-  "catalog_size": 24,
-  "clinical_rule_count": 13,
+  "catalog_size": 32,
+  "clinical_rule_count": 17,
   "vignettes_evaluated": 20,
   "elapsed_ms": 0.29,
   "metrics": {

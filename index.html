@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <div class="page-bg">
@@ -150,10 +150,14 @@
           <div id="activeMedList" class="med-list"></div>
         </section>
 
-        <!-- TAB 3: AUTO-SPACED DAILY FRIDGE SCHEDULE -->
+        <!-- TAB 3: VISUAL 24-HOUR CIRCADIAN DAILY SCHEDULE -->
         <section id="pane-schedule" class="a-pane">
-          <p class="pane-intro">Marigold automatically spaces absorption-conflicting medications (such as Levothyroxine and Calcium/antacids) at least 4 hours apart into a clean printable daily schedule.</p>
-          <div id="scheduleGrid" class="schedule-grid"></div>
+          <div class="sched-top-bar">
+            <p class="pane-intro">Marigold spaces absorption-blocking medications (such as Levothyroxine and Calcium) at least 4 hours apart into a clear daily routine.</p>
+            <button id="printSchedBtn" class="btn-subtle" type="button">Print Schedule</button>
+          </div>
+          <div id="spacingBanner" class="spacing-banner hidden"></div>
+          <div id="scheduleGrid" class="timeline-list"></div>
         </section>
 
         <!-- TAB 4: STRUCTURED PRINTABLE DOCTOR & PHARMACIST HANDOFF NOTE -->
@@ -198,8 +202,9 @@
 
       <div class="camera-stage">
         <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+        <img id="uploadPreviewImg" class="upload-preview-img hidden" alt="Uploaded medication label preview" />
         <div id="cameraPlaceholder" class="camera-placeholder">
-          <p>Point your camera at a prescription bottle or upload a label photo.</p>
+          <p>Point your camera at a prescription bottle or upload a label photo for Gemini 3.5 to read.</p>
           <div class="camera-actions">
             <button id="startCamBtn" class="cta-marigold cta-sm" type="button">Start Live Camera</button>
             <label class="pill-outline-btn upload-label">
@@ -208,6 +213,7 @@
             </label>
           </div>
         </div>
+        <button id="captureFrameBtn" class="capture-shutter-btn hidden" type="button">Capture &amp; Read Label</button>
       </div>
 
       <div id="scanResultBox" class="scan-result hidden"></div>
@@ -226,6 +232,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=17"></script>
+  <script type="module" src="app.js?v=18"></script>
 </body>
 </html>

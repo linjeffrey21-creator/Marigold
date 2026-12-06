@@ -5,7 +5,7 @@ import {
   SAMPLE_CABINETS,
   findDrugByQuery,
   analyzeMedList,
-} from './js/drug-db.js?v=13';
+} from './js/drug-db.js?v=18';
 import { fetchOpenFDALabel } from './js/openfda.js';
 import { fetchMedPhoto } from './js/med-images.js?v=5';
 
@@ -239,6 +239,8 @@ function renderQuickShelf() {
 const alertsContainer = document.getElementById('alertsContainer');
 const foodContainer = document.getElementById('foodContainer');
 const scheduleGrid = document.getElementById('scheduleGrid');
+const spacingBanner = document.getElementById('spacingBanner');
+const printSchedBtn = document.getElementById('printSchedBtn');
 const doctorNoteBody = document.getElementById('doctorNoteBody');
 const copyCardBtn = document.getElementById('copyCardBtn');
 const printNoteBtn = document.getElementById('printNoteBtn');
@@ -259,6 +261,8 @@ const scanModal = document.getElementById('scanModal');
 const closeScanBtn = document.getElementById('closeScanBtn');
 const startCamBtn = document.getElementById('startCamBtn');
 const cameraVideo = document.getElementById('cameraVideo');
+const uploadPreviewImg = document.getElementById('uploadPreviewImg');
+const captureFrameBtn = document.getElementById('captureFrameBtn');
 const cameraPlaceholder = document.getElementById('cameraPlaceholder');
 const labelFileInput = document.getElementById('labelFileInput');
 const scanResultBox = document.getElementById('scanResultBox');
@@ -895,22 +899,49 @@ function renderAudit() {
     foodContainer.appendChild(grid);
   }
 
+  // Visual 24-Hour Circadian Daily Schedule Timeline
+  const hasSpacing = analysis.interactions.some(x => x.spacingHours);
+  if (spacingBanner) {
+    if (hasSpacing) {
+      spacingBanner.classList.remove('hidden');
+      spacingBanner.textContent = '4+ hour safe absorption spacing active — Marigold automatically separated conflicting morning and midday doses.';
+    } else {
+      spacingBanner.classList.add('hidden');
+    }
+  }
+
+  const slotIcons = {
+    early:   `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="19.78" y1="10.22" x2="18.36" y2="11.64"/><line x1="2" y1="18" x2="22" y2="18"/></svg>`,
+    morning: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>`,
+    midday:  `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`,
+    evening: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  };
+
   scheduleGrid.innerHTML = '';
-  Object.values(analysis.schedule).forEach((slot) => {
-    const sc = document.createElement('div');
-    sc.className = 'slot-card';
-    sc.innerHTML = `
-      <div class="slot-title">${slot.label}</div>
-      ${
-        slot.items.length
-          ? slot.items.map(it => `
-              <div class="slot-med">
-                ${renderSmallThumb(it.name, 'slot-thumb', 'slot-swatch')}
-                <div><strong>${it.name}</strong><span>${it.note}</span></div>
-              </div>`).join('')
-          : `<span class="pane-intro">No doses scheduled in this window.</span>`
-      }`;
-    scheduleGrid.appendChild(sc);
+  Object.entries(analysis.schedule).forEach(([key, slot]) => {
+    const [clock, sub] = slot.label.split(' · ');
+    const row = document.createElement('div');
+    row.className = 'timeline-row';
+    row.innerHTML = `
+      <div class="timeline-time">
+        <span class="time-icon">${slotIcons[key] || ''}</span>
+        <div>
+          <span class="time-clock">${clock}</span>
+          <span class="time-sub">${sub || ''}</span>
+        </div>
+      </div>
+      <div class="timeline-meds">
+        ${
+          slot.items.length
+            ? slot.items.map(it => `
+                <div class="slot-med">
+                  ${renderSmallThumb(it.name, 'slot-thumb', 'slot-swatch')}
+                  <div><strong>${it.name}</strong><span>${it.note}</span></div>
+                </div>`).join('')
+            : `<span class="slot-empty">No doses scheduled in this window</span>`
+        }
+      </div>`;
+    scheduleGrid.appendChild(row);
   });
 
   // Structured Printable Doctor & Pharmacist Note + Clean Plain-Text Copy Export
@@ -1058,6 +1089,7 @@ copyCardBtn.addEventListener('click', async () => {
 });
 
 printNoteBtn.addEventListener('click', () => window.print());
+printSchedBtn?.addEventListener('click', () => window.print());
 printBtn.addEventListener('click', () => window.print());
 
 function stopCamera() {
@@ -1067,7 +1099,43 @@ function stopCamera() {
   }
   cameraVideo.srcObject = null;
   cameraVideo.classList.add('hidden');
+  captureFrameBtn?.classList.add('hidden');
+  uploadPreviewImg?.classList.add('hidden');
   cameraPlaceholder.classList.remove('hidden');
+}
+
+async function scanBase64WithGemini(base64, mimeType, fallbackName = '') {
+  scanResultBox.textContent = 'Reading bottle label with Gemini 3.5 Flash-Lite...';
+  scanResultBox.classList.remove('hidden');
+  try {
+    const resp = await fetch('/api/scan-label', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64: base64, mimeType }),
+    });
+    if (resp.ok) {
+      const parsed = await resp.json();
+      if (parsed.drugName) {
+        const matched = findDrugByQuery(parsed.drugName);
+        if (matched) {
+          addDrugByText(matched.name);
+          scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}"${parsed.strength ? ` (${parsed.strength})` : ''} — verified & added ${matched.name}!`;
+          return;
+        }
+        scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}", which is not in Marigold's verified database yet. We did not add it to avoid guessing.`;
+        return;
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  const guess = fallbackName ? findDrugByQuery(fallbackName.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ')) : null;
+  if (guess) {
+    addDrugByText(guess.name);
+    scanResultBox.textContent = `Matched verified drug "${guess.name}" and added to your Medicine Cabinet.`;
+  } else {
+    scanResultBox.textContent = 'Could not read a verified medication from this photo. Try a clearer angle or tap a verified bottle below.';
+  }
 }
 
 openScanBtn.addEventListener('click', () => {
@@ -1090,13 +1158,25 @@ startCamBtn.addEventListener('click', async () => {
     state.camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     cameraVideo.srcObject = state.camStream;
     cameraPlaceholder.classList.add('hidden');
+    uploadPreviewImg?.classList.add('hidden');
     cameraVideo.classList.remove('hidden');
-    scanResultBox.textContent = 'Live camera active — hold bottle label steady or tap a sample bottle below.';
+    captureFrameBtn?.classList.remove('hidden');
+    scanResultBox.textContent = 'Live camera active — aim at the bottle label and click Capture & Read Label.';
     scanResultBox.classList.remove('hidden');
   } catch {
     scanResultBox.textContent = 'Camera unavailable in this browser — upload a bottle photo or tap any bottle below.';
     scanResultBox.classList.remove('hidden');
   }
+});
+
+captureFrameBtn?.addEventListener('click', () => {
+  if (!cameraVideo.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = cameraVideo.videoWidth;
+  canvas.height = cameraVideo.videoHeight;
+  canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  scanBase64WithGemini(dataUrl.split(',')[1], 'image/jpeg');
 });
 
 // Accessibility Controls: Large Text, High Contrast, & Multilingual Read Aloud
@@ -1186,42 +1266,18 @@ geminiQuestionForm.addEventListener('submit', (e) => {
 labelFileInput.addEventListener('change', (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  scanResultBox.textContent = 'Reading bottle label with Gemini 3.5 Flash-Lite...';
-  scanResultBox.classList.remove('hidden');
-
   const reader = new FileReader();
-  reader.onload = async () => {
+  reader.onload = () => {
     const dataUrl = String(reader.result || '');
+    if (uploadPreviewImg && dataUrl) {
+      uploadPreviewImg.src = dataUrl;
+      cameraPlaceholder.classList.add('hidden');
+      cameraVideo.classList.add('hidden');
+      captureFrameBtn?.classList.add('hidden');
+      uploadPreviewImg.classList.remove('hidden');
+    }
     const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
-    try {
-      const resp = await fetch('/api/scan-label', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: base64, mimeType: file.type || 'image/jpeg' }),
-      });
-      if (resp.ok) {
-        const parsed = await resp.json();
-        if (parsed.drugName) {
-          const matched = findDrugByQuery(parsed.drugName);
-          if (matched) {
-            addDrugByText(matched.name);
-            scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}"${parsed.strength ? ` (${parsed.strength})` : ''} — matched verified database & added ${matched.name}!`;
-            return;
-          }
-          scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}", which is not in Marigold's verified database yet. We did not add it to avoid guessing.`;
-          return;
-        }
-      }
-    } catch {
-      // Fallback to filename check below
-    }
-    const guess = findDrugByQuery(file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' '));
-    if (guess) {
-      addDrugByText(guess.name);
-      scanResultBox.textContent = `Matched verified drug "${guess.name}" and added to your Medicine Cabinet.`;
-    } else {
-      scanResultBox.textContent = `Could not match "${file.name}" to a verified medication. Tap a verified bottle below.`;
-    }
+    scanBase64WithGemini(base64, file.type || 'image/jpeg', file.name);
   };
   reader.readAsDataURL(file);
 });

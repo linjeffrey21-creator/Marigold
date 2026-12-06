@@ -1286,44 +1286,90 @@ body.a11y-contrast .sheet-sub {
 }
 .fda-drawer strong { color: var(--ink); }
 
-/* DAILY SCHEDULE */
-.schedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.slot-card {
-  background: var(--surface-soft);
-  border-radius: 20px;
-  padding: 15px 17px;
+/* VISUAL 24-HOUR CIRCADIAN DAILY TIMELINE */
+.sched-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.spacing-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--sage-soft);
+  border: 1px solid #bfe3cd;
+  color: var(--sage);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.timeline-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 0;
+  position: relative;
 }
-.slot-title {
-  font-size: 0.72rem;
+.timeline-row {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.timeline-row:last-child { border-bottom: 0; }
+.timeline-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+.time-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f3f5f8;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.time-clock {
+  display: block;
+  font-size: 0.82rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--slate-top);
+  color: var(--ink);
+}
+.time-sub {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+.timeline-meds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .slot-med {
-  background: var(--white);
+  background: #f8f9fb;
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 10px 13px;
   border: 1px solid var(--line);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 .slot-thumb {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 9px;
   object-fit: cover;
   border: 1px solid var(--line);
-  background: var(--surface-soft);
+  background: #ffffff;
   flex-shrink: 0;
 }
 .slot-swatch {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 9px;
   display: grid;
   place-items: center;
@@ -1331,8 +1377,13 @@ body.a11y-contrast .sheet-sub {
   font-weight: 800;
   flex-shrink: 0;
 }
-.slot-med strong { display: block; font-size: 0.85rem; font-weight: 800; }
-.slot-med span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.slot-med strong { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+.slot-med span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 1px; }
+.slot-empty {
+  font-size: 0.78rem;
+  color: #8a94a3;
+  padding: 6px 2px;
+}
 
 /* STRUCTURED PRINTABLE DOCTOR & PHARMACIST NOTE */
 .doc-note-sheet {
@@ -1483,11 +1534,29 @@ body.a11y-contrast .sheet-sub {
   background: var(--surface-soft); color: var(--ink); font-size: 1.15rem; cursor: pointer;
 }
 .camera-stage {
+  position: relative;
   border-radius: 18px; overflow: hidden; background: var(--surface-soft);
-  border: 1.5px dashed #cfd8e3; min-height: 185px;
+  border: 1.5px dashed #cfd8e3; min-height: 195px;
   display: grid; place-items: center;
 }
-#cameraVideo { width: 100%; max-height: 230px; object-fit: cover; display: block; }
+#cameraVideo, .upload-preview-img { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+.capture-shutter-btn {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--cta-gold);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(17, 19, 23, 0.32);
+}
 .camera-placeholder { text-align: center; padding: 20px; }
 .camera-placeholder p { margin: 0 0 14px; font-size: 0.83rem; color: var(--muted); }
 .camera-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
