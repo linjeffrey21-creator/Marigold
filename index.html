@@ -7,8 +7,8 @@
   <link rel="icon" type="image/png" href="assets/marigold-mascot.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div class="page-bg">
@@ -44,7 +44,7 @@
 
         <!-- Stage Headline -->
         <div class="stage-hero-copy">
-          <span id="verdictTag" class="stage-badge">MAJOR INTERACTION ALERT</span>
+          <span id="verdictTag" class="stage-badge">Major alert</span>
           <h1 id="verdictTitle">2 major conflicts found</h1>
           <p id="verdictSub">Verified live against U.S. FDA labels. Tap any bottle to inspect its label or test removing an OTC conflict.</p>
         </div>
@@ -87,7 +87,7 @@
           <div id="searchPreview" class="search-preview hidden" aria-live="polite"></div>
 
           <div class="preset-strip">
-            <span class="mini-label">Try a real family cabinet</span>
+            <span class="mini-label">Sample cabinets</span>
             <div id="scenarioList" class="scenario-chips"></div>
           </div>
 
@@ -120,26 +120,22 @@
         <section id="pane-interactions" class="a-pane active">
           <div class="web-banner">
             <div class="web-banner-head">
-              <div>
-                <span class="mini-label">Live Interaction Web</span>
-                <h3>Active Pairwise Map</h3>
-              </div>
+              <h3>Interaction map</h3>
               <span class="legend-pills">
-                <i class="dot dot-red"></i>Major
-                <i class="dot dot-gold"></i>Moderate
-                <i class="dot dot-blue"></i>Clear
+                <span><i class="dot dot-red"></i>Major</span>
+                <span><i class="dot dot-gold"></i>Moderate</span>
+                <span><i class="dot dot-blue"></i>Clear</span>
               </span>
             </div>
-            <svg id="interactionGraph" viewBox="0 0 560 170" role="img" aria-label="Medication interaction network graph"></svg>
+            <svg id="interactionGraph" viewBox="0 0 560 156" role="img" aria-label="Medication interaction network graph"></svg>
           </div>
 
-          <!-- COMPACT GEMINI 3.5 GROUNDED CAREGIVER BAR -->
+          <!-- UNDERSTATED CAREGIVER Q&A BAR -->
           <div class="ai-counselor-card" aria-live="polite">
             <form id="geminiQuestionForm" class="ai-bar-row">
-              <span class="ai-spark-pill" title="Powered by Gemini 3.5 Flash-Lite grounded in OpenFDA">Gemini 3.5</span>
-              <input id="geminiQuestionInput" type="text" placeholder="Ask about these meds (e.g. 'What pain reliever is safer with Warfarin?')" aria-label="Ask a caregiver question" />
-              <button class="btn-fix" type="submit">Ask</button>
-              <button id="askGeminiBtn" class="cta-marigold cta-sm" type="button">Explain Cabinet</button>
+              <input id="geminiQuestionInput" type="text" placeholder="Ask a question about these medications (e.g. safer pain reliever with Warfarin)..." aria-label="Ask a caregiver question" />
+              <button class="btn-subtle" type="submit">Ask</button>
+              <button id="askGeminiBtn" class="btn-ink" type="button">Plain-language summary</button>
             </form>
             <div id="geminiOutput" class="ai-output hidden"></div>
           </div>
@@ -225,6 +221,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

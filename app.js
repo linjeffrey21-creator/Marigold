@@ -93,7 +93,7 @@ function renderScenarios() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'scenario-btn';
-    btn.innerHTML = `<strong>${sc.title}</strong><span>${sc.subtitle}</span>`;
+    btn.innerHTML = `<div><strong>${sc.title}</strong><span>${sc.subtitle}</span></div><span class="scenario-arrow">→</span>`;
     btn.addEventListener('click', () => {
       state.meds = sc.drugs
         .map(id => DRUG_CATALOG.find(d => d.id === id))
@@ -244,17 +244,17 @@ function renderBottles() {
   });
 }
 
-// Live SVG Interaction Web
+// Live SVG Interaction Web (editorial curved arcs)
 function renderConstellation(analysis) {
-  const W = 560, H = 170, cx = W / 2, cy = H / 2;
+  const W = 560, H = 156, cx = W / 2, cy = H / 2;
   const meds = state.meds;
   if (!meds.length) {
-    interactionGraph.innerHTML = `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#667080" font-size="13" font-weight="600">Add medications to visualize their live interaction web</text>`;
+    interactionGraph.innerHTML = `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#667080" font-size="13" font-weight="600">Add medications to visualize their interaction map</text>`;
     return;
   }
 
-  const rx = meds.length <= 2 ? 130 : 180;
-  const ry = meds.length <= 2 ? 18 : 54;
+  const rx = meds.length <= 2 ? 135 : 185;
+  const ry = meds.length <= 2 ? 16 : 48;
   const pos = meds.map((m, idx) => {
     const ang = -Math.PI / 2 + (idx / meds.length) * Math.PI * 2;
     return {
@@ -269,6 +269,9 @@ function renderConstellation(analysis) {
   for (let i = 0; i < pos.length; i++) {
     for (let j = i + 1; j < pos.length; j++) {
       const a = pos[i], b = pos[j];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const qx = mx + (cx - mx) * 0.22, qy = my + (cy - my) * 0.22;
+      const dPath = `M ${a.x} ${a.y} Q ${qx} ${qy} ${b.x} ${b.y}`;
       const isDup = a.med.ingredient.toLowerCase() === b.med.ingredient.toLowerCase();
       const hit = analysis.interactions.find(
         x => (x.drugA === a.med.name && x.drugB === b.med.name) || (x.drugA === b.med.name && x.drugB === a.med.name)
@@ -276,26 +279,25 @@ function renderConstellation(analysis) {
       if (isDup || hit?.severity === 'major') {
         a.worst = 'major';
         b.worst = 'major';
-        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#c21d46" stroke-width="3.2" stroke-linecap="round" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-width="2.5" stroke-linecap="round" />`);
       } else if (hit?.severity === 'moderate') {
         if (a.worst !== 'major') a.worst = 'moderate';
         if (b.worst !== 'major') b.worst = 'moderate';
-        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f7be16" stroke-width="2.6" stroke-dasharray="6 4" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#eab10e" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />`);
       } else {
-        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#cbd5e1" stroke-width="1.4" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#d5dbe3" stroke-width="1.3" />`);
       }
     }
   }
 
   const nodes = pos.map((n) => {
-    const fill = n.worst === 'major' ? '#fdeef2' : n.worst === 'moderate' ? '#fef7e4' : '#eaf3fa';
     const stroke = n.worst === 'major' ? '#c21d46' : n.worst === 'moderate' ? '#eab10e' : '#477da4';
     const shortName = n.med.name.length > 14 ? n.med.name.slice(0, 13) + '…' : n.med.name;
-    const pillW = Math.max(88, shortName.length * 7.6 + 22);
+    const pillW = Math.max(88, shortName.length * 7.6 + 24);
     return `
       <g>
-        <rect x="${n.x - pillW / 2}" y="${n.y - 16}" width="${pillW}" height="32" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
-        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#111317" font-size="12" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
+        <rect x="${n.x - pillW / 2}" y="${n.y - 16}" width="${pillW}" height="32" rx="16" fill="#ffffff" stroke="${stroke}" stroke-width="1.8" />
+        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#111317" font-size="12" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
       </g>`;
   });
 
@@ -392,22 +394,22 @@ function renderAudit() {
   stagePanel.classList.remove('theme-major', 'theme-moderate', 'theme-clear');
   if (state.meds.length < 2) {
     stagePanel.classList.add('theme-clear');
-    verdictTag.textContent = 'READY TO CHECK';
+    verdictTag.textContent = 'Ready to check';
     verdictTitle.textContent = 'Add 2+ bottles to check';
     verdictSub.textContent = 'Marigold verifies every active ingredient against clinical rules and live U.S. FDA labels.';
   } else if (analysis.status === 'major') {
     stagePanel.classList.add('theme-major');
-    verdictTag.textContent = 'MAJOR INTERACTION ALERT';
+    verdictTag.textContent = 'Major alert';
     verdictTitle.textContent = `${analysis.majorCount} major conflict${analysis.majorCount > 1 ? 's' : ''} found`;
     verdictSub.textContent = 'Never stop a prescribed drug on your own. Test removing an OTC bottle or copy the Pharmacist Note.';
   } else if (analysis.status === 'moderate') {
     stagePanel.classList.add('theme-moderate');
-    verdictTag.textContent = 'MODERATE CAUTION';
+    verdictTag.textContent = 'Moderate caution';
     verdictTitle.textContent = `${analysis.modCount} timing or dose caution${analysis.modCount > 1 ? 's' : ''}`;
     verdictSub.textContent = 'Check the Daily Schedule tab to space these bottles safely apart.';
   } else {
     stagePanel.classList.add('theme-clear');
-    verdictTag.textContent = 'CABINET CLEAR';
+    verdictTag.textContent = 'Cabinet clear';
     verdictTitle.textContent = 'No major conflicts found';
     verdictSub.textContent = 'Your active bottles are clear of major pairwise conflicts. Review food notes below.';
   }
@@ -440,7 +442,7 @@ function renderAudit() {
           ${renderSmallThumb(item.drugB)}
           <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
         </div>
-        <span class="sev-pill">${item.severity} interaction</span>
+        <span class="sev-pill">${item.severity === 'major' ? 'Major conflict' : 'Moderate caution'}</span>
       </div>
       <h3>${item.title}</h3>
       <p class="alert-plain">${item.summary}</p>
@@ -448,7 +450,7 @@ function renderAudit() {
       <p class="alert-mech hidden"><strong>Clinical mechanism:</strong> ${item.mechanism}</p>
       <div class="alert-foot">
         <span class="alert-action-text">Next step: ${item.action}</span>
-        <button class="btn-fix" type="button">Test Removing ${item.drugB}</button>
+        <button class="btn-fix" type="button">Test removing ${item.drugB}</button>
       </div>`;
     const mechToggle = card.querySelector('.alert-mech-toggle');
     const mechText = card.querySelector('.alert-mech');
