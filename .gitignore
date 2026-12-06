@@ -2,3 +2,6 @@
 .env.local
 .env.*
 node_modules/
+submission/*.wav
+submission/*.mp4
+submission/blender_intro/
