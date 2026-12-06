@@ -9,7 +9,7 @@ export default async function handler(req, res) {
 
   const { drugs = [], analysis = {}, language = 'en' } = req.body || {};
   const prompt = [
-    'You are MedCheck, a calm, safety-first medication literacy assistant (NOT a doctor).',
+    'You are Marigold, a calm, safety-first medication literacy assistant (NOT a doctor).',
     `Respond in language code: ${language}.`,
     'Given ONLY the verified interaction findings below, return strict JSON:',
     '{ "headline": "<1 clear sentence>", "pharmacistQuestions": ["<question 1>", "<question 2>", "<question 3>"], "familyNote": "<2 warm plain-language sentences for a parent or grandparent>" }',

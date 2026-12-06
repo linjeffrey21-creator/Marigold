@@ -3,23 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedCheck — Live FDA Medication Interaction &amp; Family Safety Guardian</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b6e69'/><path d='M16 8v16M8 16h16' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/></svg>" />
+  <title>Marigold — Family Medication Safety &amp; Interaction Atlas</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23c97b18'/><circle cx='16' cy='16' r='4.2' fill='%23fff8ec'/><circle cx='16' cy='7.5' r='3.1' fill='%23fff8ec'/><circle cx='16' cy='24.5' r='3.1' fill='%23fff8ec'/><circle cx='7.5' cy='16' r='3.1' fill='%23fff8ec'/><circle cx='24.5' cy='16' r='3.1' fill='%23fff8ec'/></svg>" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- CLINICAL EDITORIAL TOPBAR -->
+    <!-- WARM EDITORIAL APOTHECARY TOPBAR -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <circle cx="12" cy="12" r="2.8" />
+            <circle cx="12" cy="5.2" r="2.2" />
+            <circle cx="12" cy="18.8" r="2.2" />
+            <circle cx="5.2" cy="12" r="2.2" />
+            <circle cx="18.8" cy="12" r="2.2" />
+            <circle cx="7.2" cy="7.2" r="1.9" opacity="0.78" />
+            <circle cx="16.8" cy="7.2" r="1.9" opacity="0.78" />
+            <circle cx="7.2" cy="16.8" r="1.9" opacity="0.78" />
+            <circle cx="16.8" cy="16.8" r="1.9" opacity="0.78" />
           </svg>
         </div>
-        <span class="wordmark">MedCheck</span>
+        <span class="wordmark">Marigold</span>
         <span class="sep"></span>
-        <span class="subtitle">Live OpenFDA drug-interaction &amp; family dosing guardian</span>
+        <span class="subtitle">Kitchen-table medication safety, backed by live U.S. FDA labels</span>
       </div>
 
       <div class="topbar-actions">
@@ -29,17 +37,17 @@
           <button class="lang-btn" data-lang="zh" type="button">中文</button>
         </div>
         <button id="openScanBtn" class="btn btn-primary" type="button">Scan Bottle</button>
-        <button id="printBtn" class="btn btn-ghost" type="button">Print Schedule</button>
+        <button id="printBtn" class="btn btn-ghost" type="button">Print Fridge Card</button>
       </div>
     </header>
 
-    <!-- MAIN 2-COLUMN CLINICAL WORKSPACE -->
+    <!-- MAIN 2-COLUMN WORKSPACE -->
     <main class="workspace">
-      <!-- LEFT COLUMN: MEDICINE CABINET -->
+      <!-- LEFT COLUMN: FAMILY MEDICINE CABINET -->
       <section class="cabinet-col">
         <div class="card">
           <div class="card-head">
-            <span class="eyebrow">Add Prescription or OTC Medication</span>
+            <span class="eyebrow">Add Prescription or OTC</span>
             <span id="medCountPill" class="count-pill">0 active</span>
           </div>
 
@@ -50,7 +58,7 @@
           </form>
 
           <div class="scenario-wrap">
-            <span class="eyebrow">Quick Clinical Test Cabinets</span>
+            <span class="eyebrow">Try a Real Family Cabinet</span>
             <div id="scenarioList" class="scenario-list"></div>
           </div>
         </div>
@@ -64,29 +72,36 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: LIVE SAFETY AUDIT & SCHEDULE -->
+      <!-- RIGHT COLUMN: CONSTELLATION MAP + LIVE SAFETY AUDIT -->
       <section class="audit-col">
-        <!-- CLINICAL VERDICT BANNER -->
-        <div id="verdictBanner" class="verdict-banner clear">
-          <div class="verdict-left">
+        <!-- VERDICT + LIVE INTERACTION CONSTELLATION CARD -->
+        <div class="hero-grid">
+          <div id="verdictBanner" class="verdict-banner clear">
             <span id="verdictTag" class="verdict-tag">READY</span>
-            <div>
-              <h1 id="verdictTitle">Add 2 or more medications to run a live FDA safety check</h1>
-              <p id="verdictSub">Cross-checks pairwise drug interactions, hidden duplicate ingredients, food/alcohol traps, and official U.S. FDA drug labels.</p>
+            <h1 id="verdictTitle">Add medications to map hidden interactions</h1>
+            <p id="verdictSub">Marigold checks every active ingredient pair against clinical rules and live U.S. FDA drug labels.</p>
+            <div class="verdict-stats">
+              <div class="v-stat"><strong id="statMajor">0</strong><span>Major</span></div>
+              <div class="v-stat"><strong id="statMod">0</strong><span>Moderate</span></div>
+              <div class="v-stat"><strong id="statFood">0</strong><span>Food/Timing</span></div>
             </div>
           </div>
-          <div class="verdict-stats">
-            <div class="v-stat"><strong id="statMajor">0</strong><span>Major</span></div>
-            <div class="v-stat"><strong id="statMod">0</strong><span>Moderate</span></div>
-            <div class="v-stat"><strong id="statFood">0</strong><span>Food/Timing</span></div>
+
+          <!-- SIGNATURE INTERACTIVE INTERACTION CONSTELLATION MAP -->
+          <div class="constellation-card">
+            <div class="card-head">
+              <span class="eyebrow">Interaction Web</span>
+              <span id="graphLegendText" class="graph-legend">Red = Major · Amber = Caution · Green = Clear</span>
+            </div>
+            <svg id="interactionGraph" viewBox="0 0 380 210" role="img" aria-label="Medication interaction network graph"></svg>
           </div>
         </div>
 
         <!-- 3-TAB ANALYSIS NAV -->
         <div class="analysis-tabs" role="tablist">
-          <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Alerts</button>
-          <button class="a-tab" data-tab="schedule" type="button">Smart Daily Schedule</button>
-          <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist &amp; Family Card</button>
+          <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Fixes</button>
+          <button class="a-tab" data-tab="schedule" type="button">Daily Fridge Schedule</button>
+          <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist &amp; Family Note</button>
         </div>
 
         <!-- TAB 1: INTERACTIONS, DUPLICATES & FOOD ALERTS -->
@@ -97,9 +112,7 @@
 
         <!-- TAB 2: SMART CONFLICT-FREE DAILY SCHEDULE -->
         <div id="pane-schedule" class="a-pane">
-          <div class="schedule-intro">
-            <p class="note-text">MedCheck automatically spaces conflicting medications (such as thyroid hormones and calcium/antacids) across four daily windows so doses do not block each other.</p>
-          </div>
+          <p class="note-text">Marigold automatically separates absorption-blocking medications (such as Levothyroxine and Calcium) into safe 4-hour windows so doses work at full strength.</p>
           <div id="scheduleGrid" class="schedule-grid"></div>
         </div>
 
@@ -108,7 +121,7 @@
           <div class="card">
             <div class="card-head">
               <span class="eyebrow">Caregiver Summary &amp; Questions for Your Pharmacist</span>
-              <button id="copyCardBtn" class="btn btn-primary btn-sm" type="button">Copy Card</button>
+              <button id="copyCardBtn" class="btn btn-primary btn-sm" type="button">Copy Note</button>
             </div>
             <textarea id="pharmacistOutput" rows="11" readonly></textarea>
           </div>
@@ -116,7 +129,7 @@
           <div class="disclaimer-box">
             <span class="eyebrow">Safety Guardrails &amp; Known Limitations</span>
             <p class="note-text">
-              MedCheck is an educational medication-literacy tool backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney/liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
+              Marigold is an educational family medication-literacy tool backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney or liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
             </p>
           </div>
         </div>

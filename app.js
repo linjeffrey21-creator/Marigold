@@ -1,4 +1,4 @@
-// MedCheck — Live OpenFDA Medication Interaction & Family Dosing Guardian
+// Marigold — Kitchen-Table Family Medication Safety, Live OpenFDA Verification & Conflict Constellation
 
 import {
   DRUG_CATALOG,
@@ -32,6 +32,7 @@ const verdictSub = document.getElementById('verdictSub');
 const statMajor = document.getElementById('statMajor');
 const statMod = document.getElementById('statMod');
 const statFood = document.getElementById('statFood');
+const interactionGraph = document.getElementById('interactionGraph');
 
 const alertsContainer = document.getElementById('alertsContainer');
 const foodContainer = document.getElementById('foodContainer');
@@ -108,10 +109,71 @@ async function ensureFDALabels() {
   );
 }
 
+// Render Live Interactive SVG Interaction Constellation Graph
+function renderConstellation(analysis) {
+  const W = 380, H = 210, cx = W / 2, cy = H / 2 + 4;
+  const meds = state.meds;
+  if (!meds.length) {
+    interactionGraph.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#6c6154" font-size="12">Add medications to visualize their interaction web</text>`;
+    return;
+  }
+
+  const rx = meds.length <= 2 ? 96 : 122;
+  const ry = meds.length <= 2 ? 32 : 66;
+  const pos = meds.map((m, idx) => {
+    const ang = -Math.PI / 2 + (idx / meds.length) * Math.PI * 2;
+    return {
+      med: m,
+      x: meds.length === 1 ? cx : cx + Math.cos(ang) * rx,
+      y: meds.length === 1 ? cy : cy + Math.sin(ang) * ry,
+      worst: 'clear',
+    };
+  });
+
+  const edges = [];
+  // Draw pairwise conflict & safe lines
+  for (let i = 0; i < pos.length; i++) {
+    for (let j = i + 1; j < pos.length; j++) {
+      const a = pos[i], b = pos[j];
+      const ingA = a.med.ingredient.toLowerCase();
+      const ingB = b.med.ingredient.toLowerCase();
+      const isDup = ingA === ingB;
+      const hit = analysis.interactions.find(
+        x => (x.drugA === a.med.name && x.drugB === b.med.name) || (x.drugA === b.med.name && x.drugB === a.med.name)
+      );
+      if (isDup || hit?.severity === 'major') {
+        a.worst = 'major';
+        b.worst = 'major';
+        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#b83227" stroke-width="3" stroke-linecap="round" />`);
+      } else if (hit?.severity === 'moderate') {
+        if (a.worst !== 'major') a.worst = 'moderate';
+        if (b.worst !== 'major') b.worst = 'moderate';
+        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#c97b18" stroke-width="2.4" stroke-dasharray="5 4" />`);
+      } else {
+        edges.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#d6ccb9" stroke-width="1.2" />`);
+      }
+    }
+  }
+
+  const nodes = pos.map((n) => {
+    const fill = n.worst === 'major' ? '#fdf0ee' : n.worst === 'moderate' ? '#fef6e7' : '#edf7f1';
+    const stroke = n.worst === 'major' ? '#b83227' : n.worst === 'moderate' ? '#c97b18' : '#2d6a4f';
+    const shortName = n.med.name.length > 13 ? n.med.name.slice(0, 12) + '…' : n.med.name;
+    const pillW = Math.max(76, shortName.length * 7.2 + 18);
+    return `
+      <g>
+        <rect x="${n.x - pillW / 2}" y="${n.y - 15}" width="${pillW}" height="30" rx="15" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#221c15" font-size="11.5" font-weight="700">${shortName}</text>
+      </g>`;
+  });
+
+  interactionGraph.innerHTML = edges.join('') + nodes.join('');
+}
+
 function renderMedList() {
   medCountPill.textContent = `${state.meds.length} active`;
   if (!state.meds.length) {
-    activeMedList.innerHTML = `<p class="note-text">No medications added yet. Type a drug above, click a test cabinet, or open the Bottle Scanner.</p>`;
+    activeMedList.innerHTML = `<p class="note-text">Your cabinet is empty. Type a medication above, try a sample family cabinet, or open Scan Bottle.</p>`;
     return;
   }
 
@@ -124,13 +186,13 @@ function renderMedList() {
     let drawerHtml = '';
 
     if (fda && fda !== 'loading' && fda !== 'none') {
-      badgeHtml = `<span class="fda-badge">OpenFDA Label Verified</span>`;
+      badgeHtml = `<span class="fda-badge">OpenFDA Verified</span>`;
       toggleHtml = `<button class="fda-toggle" type="button">${isOpen ? 'Hide FDA Label' : 'View FDA Label'}</button>`;
       if (isOpen) {
         drawerHtml = `
           <div class="fda-drawer">
             <div><strong>Generic:</strong> ${fda.genericName} (${fda.manufacturer})</div>
-            ${fda.boxedWarning ? `<div style="margin-top:4px;color:#b91c1c"><strong>FDA Boxed Warning:</strong> ${fda.boxedWarning}...</div>` : ''}
+            ${fda.boxedWarning ? `<div style="margin-top:4px;color:#b83227"><strong>FDA Boxed Warning:</strong> ${fda.boxedWarning}...</div>` : ''}
             ${fda.interactionsText ? `<div style="margin-top:4px"><strong>FDA Label Excerpt:</strong> ${fda.interactionsText}...</div>` : ''}
           </div>`;
       }
@@ -168,6 +230,7 @@ function renderMedList() {
 
 function renderAudit() {
   const analysis = analyzeMedList(state.meds, state.lang);
+  renderConstellation(analysis);
 
   statMajor.textContent = String(analysis.majorCount);
   statMod.textContent = String(analysis.modCount);
@@ -176,23 +239,22 @@ function renderAudit() {
   verdictBanner.className = `verdict-banner ${analysis.status}`;
   if (state.meds.length < 2) {
     verdictTag.textContent = 'ADD MEDS';
-    verdictTitle.textContent = 'Add at least 2 medications to check pairwise interactions';
-    verdictSub.textContent = 'MedCheck compares every active ingredient pair, detects hidden duplicates, and verifies U.S. FDA labels in real time.';
+    verdictTitle.textContent = 'Add at least 2 medications to map conflicts';
+    verdictSub.textContent = 'Marigold checks every active ingredient pair, catches hidden duplicates, and verifies U.S. FDA labels in real time.';
   } else if (analysis.status === 'major') {
     verdictTag.textContent = 'MAJOR INTERACTION ALERT';
-    verdictTitle.textContent = `${analysis.majorCount} major safety conflict${analysis.majorCount > 1 ? 's' : ''} detected — review with a pharmacist`;
-    verdictSub.textContent = 'Do not combine or stop prescribed medications on your own. Use the Pharmacist Card tab to bring exact questions to your doctor or pharmacy.';
+    verdictTitle.textContent = `${analysis.majorCount} major safety conflict${analysis.majorCount > 1 ? 's' : ''} found — review before taking`;
+    verdictSub.textContent = 'Never stop a prescribed medication on your own. Test removing an OTC conflict below or print the Pharmacist Note.';
   } else if (analysis.status === 'moderate') {
     verdictTag.textContent = 'MODERATE CAUTION';
     verdictTitle.textContent = `${analysis.modCount} moderate interaction${analysis.modCount > 1 ? 's' : ''} or timing conflict found`;
-    verdictSub.textContent = 'Check the Smart Daily Schedule tab to see how spacing doses apart reduces risk.';
+    verdictSub.textContent = 'Open the Daily Fridge Schedule tab to see how spacing doses apart keeps them safe.';
   } else {
-    verdictTag.textContent = 'NO MAJOR CONFLICTS';
-    verdictTitle.textContent = 'No major pairwise interactions found in this list';
-    verdictSub.textContent = 'Still check food/alcohol guidance below and confirm dosages with your pharmacist.';
+    verdictTag.textContent = 'CABINET CLEAR';
+    verdictTitle.textContent = 'No major pairwise conflicts detected';
+    verdictSub.textContent = 'Review food and alcohol notes below and confirm exact dosages with your pharmacist.';
   }
 
-  // Render duplicate & interaction cards
   alertsContainer.innerHTML = '';
   for (const dup of analysis.duplicates) {
     const card = document.createElement('div');
@@ -204,7 +266,9 @@ function renderAudit() {
       </div>
       <h3>${dup.title}</h3>
       <p class="alert-plain">${dup.summary}</p>
-      <div class="alert-action">Recommended step: ${dup.action}</div>`;
+      <div class="alert-foot">
+        <span class="alert-action-text">Next step: ${dup.action}</span>
+      </div>`;
     alertsContainer.appendChild(card);
   }
 
@@ -219,23 +283,29 @@ function renderAudit() {
       <h3>${item.title}</h3>
       <p class="alert-plain">${item.summary}</p>
       <p class="alert-mech"><strong>Clinical mechanism:</strong> ${item.mechanism}</p>
-      <div class="alert-action">Recommended step: ${item.action}</div>`;
+      <div class="alert-foot">
+        <span class="alert-action-text">Next step: ${item.action}</span>
+        <button class="btn btn-fix" type="button">Test Removing ${item.drugB}</button>
+      </div>`;
+    card.querySelector('.btn-fix').addEventListener('click', () => {
+      state.meds = state.meds.filter(m => m.name !== item.drugB);
+      refreshAll();
+    });
     alertsContainer.appendChild(card);
   }
 
   if (!analysis.duplicates.length && !analysis.interactions.length) {
     alertsContainer.innerHTML = `
       <div class="card">
-        <p class="note-text">${state.meds.length < 2 ? 'Select one of the Quick Clinical Test Cabinets on the left to see a live interaction audit immediately.' : 'No pairwise drug-drug or duplicate-ingredient interactions flagged in MedCheck’s clinical matrix.'}</p>
+        <p class="note-text">${state.meds.length < 2 ? 'Pick a sample family cabinet on the left to see Marigold map interactions immediately.' : 'All active pairwise checks are clear. No major or moderate conflicts flagged.'}</p>
       </div>`;
   }
 
-  // Render food & alcohol warnings
   foodContainer.innerHTML = '';
   if (analysis.foodAlerts.length) {
     const head = document.createElement('span');
     head.className = 'eyebrow';
-    head.textContent = 'Food, Alcohol & Timing Warnings';
+    head.textContent = 'Food, Alcohol & Timing Notes';
     foodContainer.appendChild(head);
     for (const f of analysis.foodAlerts) {
       const fc = document.createElement('div');
@@ -245,7 +315,6 @@ function renderAudit() {
     }
   }
 
-  // Render Smart Daily Schedule
   scheduleGrid.innerHTML = '';
   Object.values(analysis.schedule).forEach((slot) => {
     const sc = document.createElement('div');
@@ -260,9 +329,8 @@ function renderAudit() {
     scheduleGrid.appendChild(sc);
   });
 
-  // Render Pharmacist & Family Caregiver Card
   const lines = [
-    'MEDCHECK — PHARMACIST & FAMILY SAFETY SUMMARY',
+    'MARIGOLD — PHARMACIST & FAMILY SAFETY SUMMARY',
     `Active Medications (${state.meds.length}): ${state.meds.map(m => m.name).join(', ') || 'None'}`,
     `Safety Status: ${verdictTag.textContent} (${analysis.majorCount} Major, ${analysis.modCount} Moderate)`,
     '',
@@ -323,7 +391,7 @@ copyCardBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(pharmacistOutput.value);
     copyCardBtn.textContent = 'Copied!';
-    setTimeout(() => { copyCardBtn.textContent = 'Copy Card'; }, 1600);
+    setTimeout(() => { copyCardBtn.textContent = 'Copy Note'; }, 1600);
   } catch {
     pharmacistOutput.select();
     document.execCommand('copy');
@@ -333,7 +401,6 @@ copyCardBtn.addEventListener('click', async () => {
 
 printBtn.addEventListener('click', () => window.print());
 
-// Camera / Bottle Photo Scanner Modal
 function stopCamera() {
   if (state.camStream) {
     state.camStream.getTracks().forEach(t => t.stop());
@@ -398,7 +465,7 @@ document.querySelectorAll('.chip-btn').forEach((btn) => {
   });
 });
 
-// Boot with high-impact default cabinet (Warfarin + Ibuprofen + Aspirin) so safety audit shines immediately!
+// Boot with high-impact default cabinet
 populateDatalist();
 renderScenarios();
 state.meds = SAMPLE_CABINETS[0].drugs.map(id => DRUG_CATALOG.find(d => d.id === id));
