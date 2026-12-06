@@ -15,11 +15,12 @@ from pathlib import Path
 
 SUB = Path(r"C:\Users\santi\.gemini\antigravity\scratch\medcheck\submission")
 FRAMES = SUB / "frames"
+FERN_MP4 = SUB / "blender_intro" / "marigold_fern_story.mp4"
 INTRO_MP4 = SUB / "blender_intro" / "marigold_3d_intro.mp4"
 VO_PCM = SUB / "vo_raw.pcm"
 VO_WAV = SUB / "marigold_voiceover.wav"
 AUDIO_WAV = SUB / "marigold_score.wav"
-OUT_MP4 = SUB / "Marigold_Demo_Narrated.mp4"
+OUT_MP4 = SUB / "Marigold_Demo_Fern_Narrated.mp4"
 
 FPS = 24
 
@@ -104,14 +105,13 @@ def add_caption(name, text, start_f, dur_f, channel=7):
     txt.blend_type = 'ALPHA_OVER'
 
 
-# Storyboard sequence synced cleanly to the 66.7s human narration
+# Storyboard sequence synced cleanly to the Fern-style documentary narration (Charon)
 timeline = [
-    ("img", "story1_grandparent.jpg", 144, "Millions of older adults mix prescriptions and store-bought pills at the kitchen table."),
-    ("img", "story2_hospital.jpg", 144, "One wrong pairing, like Warfarin and Advil, can cause severe bleeding and an ER visit."),
-    ("mov", str(INTRO_MP4), 192, "What if we could stop that before a single pill is swallowed? Meet Marigold."),
-    ("img", "shot7_real_scan.png", 192, "Snap a photo of any bottle — Marigold reads it and refuses to guess if unsure."),
-    ("img", "shot1_hero.png", 180, "Marigold maps every conflict clearly, with warning signs and safe next steps."),
-    ("img", "shot2_gemini35.png", 168, "Get a calm plain-language family summary and questions for your pharmacist."),
+    ("mov", str(FERN_MP4), 288, "Millions of older adults mix prescriptions and store-bought pills — one wrong pair can mean the ER."),
+    ("mov", str(INTRO_MP4), 192, "How could we prevent that before a single pill is swallowed? Meet Marigold."),
+    ("img", "shot7_real_scan.png", 192, "Snap a photo of any bottle — Marigold reads real labels and refuses to guess if unsure."),
+    ("img", "shot1_hero.png", 180, "Within seconds, Marigold maps every conflict clearly with warning signs and safe next steps."),
+    ("img", "shot2_gemini35.png", 168, "Get a calm plain-language family summary and questions to ask your pharmacist."),
     ("img", "shot5_tier2_eliquis.png", 168, "Search over 20,000 U.S. FDA medications, like Eliquis, and catch live label warnings."),
     ("img", "shot3_schedule.png", 156, "Build a daily fridge schedule that spaces conflicting pills 4+ hours apart."),
     ("img", "shot4_doctor_note.png", 144, "Print or copy a clean Doctor Summary to bring straight to your next visit."),
