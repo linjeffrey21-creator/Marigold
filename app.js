@@ -24,8 +24,8 @@ const state = {
 const stagePanel = document.getElementById('stagePanel');
 const bottleShowcase = document.getElementById('bottleShowcase');
 const drugInput = document.getElementById('drugInput');
+const clearSearchBtn = document.getElementById('clearSearchBtn');
 const searchPreview = document.getElementById('searchPreview');
-const drugOptions = document.getElementById('drugOptions');
 const addDrugForm = document.getElementById('addDrugForm');
 const scenarioList = document.getElementById('scenarioList');
 const activeMedList = document.getElementById('activeMedList');
@@ -279,9 +279,7 @@ function switchTab(tabName) {
 }
 
 function populateDatalist() {
-  drugOptions.innerHTML = DRUG_CATALOG
-    .map(d => `<option value="${d.name}">${d.brand} — ${d.class}</option>`)
-    .join('');
+  // Handled by custom floating visual combobox (#searchPreview)
 }
 
 function renderScenarios() {
@@ -302,30 +300,103 @@ function renderScenarios() {
   });
 }
 
-function getVerifiedSuggestions(q) {
-  const lower = q.toLowerCase();
-  const fuzzy = DRUG_CATALOG.filter(
-    d => d.name.toLowerCase().includes(lower.slice(0, 3)) ||
-         d.brand.toLowerCase().includes(lower.slice(0, 3)) ||
-         d.ingredient.toLowerCase().includes(lower.slice(0, 3))
-  );
-  return (fuzzy.length ? fuzzy : DRUG_CATALOG).slice(0, 4);
+function searchVerifiedCatalog(q) {
+  const lower = q.trim().toLowerCase();
+  if (!lower) return [];
+  const scored = [];
+  for (const d of DRUG_CATALOG) {
+    const n = d.name.toLowerCase();
+    const b = d.brand.toLowerCase();
+    const ing = d.ingredient.toLowerCase();
+    const cls = d.class.toLowerCase();
+    let rank = 99;
+    if (n === lower || b === lower) rank = 0;
+    else if (n.startsWith(lower) || b.startsWith(lower)) rank = 1;
+    else if (n.includes(lower) || b.includes(lower) || ing.includes(lower)) rank = 2;
+    else if (cls.includes(lower)) rank = 3;
+    if (rank < 99) scored.push({ d, rank });
+  }
+  scored.sort((a, b) => a.rank - b.rank || a.d.name.localeCompare(b.d.name));
+  return scored.slice(0, 5).map(x => x.d);
 }
 
-function showUnverifiedNotice(rawQuery) {
-  const suggestions = getVerifiedSuggestions(rawQuery);
-  searchPreview.className = 'search-error';
-  searchPreview.innerHTML = `
-    <div><strong>"${rawQuery}" isn't in Marigold's verified database yet.</strong> To avoid guessing on unverified drugs, please pick a verified medication below:</div>
-    <div class="suggest-row">
-      ${suggestions.map(d => `<button class="suggest-chip" type="button" data-pick="${d.name}">${d.name} (${d.brand.split(',')[0]})</button>`).join('')}
-    </div>`;
-  searchPreview.querySelectorAll('.suggest-chip').forEach((btn) => {
+let ddMatches = [];
+let ddActiveIndex = -1;
+
+function closeSearchDropdown() {
+  searchPreview.classList.add('hidden');
+  drugInput.setAttribute('aria-expanded', 'false');
+  ddActiveIndex = -1;
+}
+
+function renderSearchDropdown(rawQuery) {
+  const q = rawQuery.trim();
+  clearSearchBtn.classList.toggle('hidden', !q);
+  if (!q) {
+    closeSearchDropdown();
+    return;
+  }
+  ddMatches = searchVerifiedCatalog(q);
+  ddActiveIndex = ddMatches.length ? 0 : -1;
+  searchPreview.classList.remove('hidden');
+  drugInput.setAttribute('aria-expanded', 'true');
+
+  if (!ddMatches.length) {
+    searchPreview.innerHTML = `
+      <div class="dd-empty">
+        <strong>No verified match for "${q}"</strong>
+        Marigold only checks medications in its verified clinical database to avoid guessing.
+      </div>`;
+    return;
+  }
+
+  searchPreview.innerHTML = ddMatches.map((med, i) => {
+    const inCab = state.meds.some(m => m.id === med.id);
+    const cachedPhoto = state.medPhotos.get(med.id);
+    const visual = cachedPhoto && cachedPhoto !== 'loading' && cachedPhoto !== 'none'
+      ? `<img class="dd-thumb" src="${cachedPhoto.url}" alt="${med.name}" referrerpolicy="no-referrer" />`
+      : `<div class="dd-swatch" data-dd-swatch="${med.id}">${med.name.slice(0, 2).toUpperCase()}</div>`;
+    return `
+      <button class="dd-item${i === ddActiveIndex ? ' active' : ''}" type="button" role="option" data-dd-idx="${i}">
+        ${visual}
+        <div class="dd-info">
+          <strong>${med.name}</strong>
+          <span>${med.brand.split(',')[0]} · ${med.class.split('(')[0].trim()}</span>
+        </div>
+        <span class="dd-action${inCab ? ' added' : ''}">${inCab ? 'Added ✓' : '+ Add'}</span>
+      </button>`;
+  }).join('');
+
+  searchPreview.querySelectorAll('.dd-item').forEach((btn) => {
     btn.addEventListener('click', () => {
-      addDrugByText(btn.dataset.pick);
-      drugInput.value = '';
-      searchPreview.className = 'search-preview hidden';
+      const med = ddMatches[Number(btn.dataset.ddIdx)];
+      if (med) {
+        addDrugByText(med.name);
+        drugInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        closeSearchDropdown();
+      }
     });
+  });
+
+  // Load real medication photos cleanly into visible dropdown rows
+  ddMatches.forEach(async (med) => {
+    const existing = state.medPhotos.get(med.id);
+    if (existing && existing !== 'loading') return;
+    const photo = await fetchMedPhoto(med.name, med.brand);
+    state.medPhotos.set(med.id, photo || 'none');
+    if (photo?.url && !searchPreview.classList.contains('hidden')) {
+      const sw = searchPreview.querySelector(`[data-dd-swatch="${med.id}"]`);
+      if (sw) {
+        const img = document.createElement('img');
+        img.className = 'dd-thumb';
+        img.src = photo.url;
+        img.alt = med.name;
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => img.replaceWith(sw);
+        sw.replaceWith(img);
+      }
+    }
   });
 }
 
@@ -334,15 +405,14 @@ function addDrugByText(rawText) {
   if (!q) return false;
   const matched = findDrugByQuery(q);
   if (!matched) {
-    showUnverifiedNotice(q);
+    renderSearchDropdown(q);
     return false;
   }
-
   if (!state.meds.some(m => m.id === matched.id)) {
     state.meds.push(matched);
     refreshAll();
   }
-  searchPreview.className = 'search-preview hidden';
+  closeSearchDropdown();
   return true;
 }
 
@@ -920,55 +990,41 @@ function refreshAll() {
 // Event Wiring
 addDrugForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (addDrugByText(drugInput.value)) {
+  const pick = ddActiveIndex >= 0 && ddMatches[ddActiveIndex] ? ddMatches[ddActiveIndex].name : drugInput.value;
+  if (addDrugByText(pick)) {
     drugInput.value = '';
+    clearSearchBtn.classList.add('hidden');
   }
 });
 
-// Live Visual Medication Search Preview (strictly verified database matches only)
 drugInput.addEventListener('input', () => {
-  clearTimeout(state.previewTimer);
-  const q = drugInput.value.trim();
-  if (q.length < 2) {
-    searchPreview.className = 'search-preview hidden';
-    return;
+  renderSearchDropdown(drugInput.value);
+});
+
+drugInput.addEventListener('keydown', (e) => {
+  if (searchPreview.classList.contains('hidden') || !ddMatches.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    ddActiveIndex = (ddActiveIndex + 1) % ddMatches.length;
+    searchPreview.querySelectorAll('.dd-item').forEach((el, i) => el.classList.toggle('active', i === ddActiveIndex));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    ddActiveIndex = (ddActiveIndex - 1 + ddMatches.length) % ddMatches.length;
+    searchPreview.querySelectorAll('.dd-item').forEach((el, i) => el.classList.toggle('active', i === ddActiveIndex));
+  } else if (e.key === 'Escape') {
+    closeSearchDropdown();
   }
-  state.previewTimer = setTimeout(async () => {
-    const matched = findDrugByQuery(q);
-    if (!matched) {
-      if (q.length >= 3) showUnverifiedNotice(q);
-      else searchPreview.className = 'search-preview hidden';
-      return;
-    }
+});
 
-    searchPreview.className = 'search-preview';
-    searchPreview.innerHTML = `
-      <div class="med-swatch" style="width:52px;height:52px;border-radius:12px;background:#f7c325;color:#111317;font-size:0.8rem">${matched.name.slice(0, 2).toUpperCase()}</div>
-      <div class="preview-meta">
-        <strong>${matched.name}</strong>
-        <span>${matched.brand} · Active: ${matched.ingredient}</span>
-      </div>
-      <button class="preview-add-btn" type="button">Add</button>`;
-    searchPreview.querySelector('.preview-add-btn').addEventListener('click', () => {
-      addDrugByText(matched.name);
-      drugInput.value = '';
-    });
+clearSearchBtn.addEventListener('click', () => {
+  drugInput.value = '';
+  clearSearchBtn.classList.add('hidden');
+  closeSearchDropdown();
+  drugInput.focus();
+});
 
-    const photo = await fetchMedPhoto(matched.name, matched.brand);
-    if (drugInput.value.trim().toLowerCase() !== q.toLowerCase()) return;
-    if (photo?.url) {
-      const swatch = searchPreview.querySelector('.med-swatch');
-      if (swatch) {
-        const img = document.createElement('img');
-        img.className = 'preview-thumb';
-        img.src = photo.url;
-        img.alt = `${matched.name} photo`;
-        img.referrerPolicy = 'no-referrer';
-        img.onerror = () => img.replaceWith(swatch);
-        swatch.replaceWith(img);
-      }
-    }
-  }, 240);
+document.addEventListener('click', (e) => {
+  if (!addDrugForm.contains(e.target)) closeSearchDropdown();
 });
 
 clearAllBtn.addEventListener('click', () => {
