@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
   <div class="page-bg">
@@ -56,32 +56,37 @@
           <div id="bottleShowcase" class="bottle-showcase" aria-label="Active medication bottles"></div>
         </div>
 
-        <!-- Overlapping Crisp White Bottom Sheet (Cabinet Controls & Quick Presets) -->
+        <!-- CLEAN PHARMACY-STYLE MEDICINE CABINET SHEET -->
         <div class="stage-sheet">
           <div class="sheet-head">
             <div>
               <h2 id="cabinetHeading">Medicine Cabinet</h2>
-              <span id="medCountPill" class="sheet-sub">3 active bottles</span>
+              <span id="medCountPill" class="sheet-sub">3 active medications</span>
             </div>
             <button id="clearAllBtn" class="text-clear-btn" type="button">Clear all</button>
           </div>
 
-          <form id="addDrugForm" class="search-combobox" autocomplete="off">
-            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="drugInput" type="text" placeholder="Search verified medications (Warfarin, Advil, Tylenol)..." aria-label="Search verified medication" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchPreview" />
-            <button id="clearSearchBtn" class="search-clear-x hidden" type="button" aria-label="Clear search">×</button>
-            <div id="searchPreview" class="search-dropdown hidden" role="listbox" aria-live="polite"></div>
-          </form>
-
-          <div class="preset-strip">
-            <span id="presetsLabel" class="mini-label">Sample cabinets</span>
-            <div id="scenarioList" class="scenario-chips"></div>
+          <div class="cabinet-search-row">
+            <form id="addDrugForm" class="search-combobox" autocomplete="off">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="drugInput" type="text" placeholder="Search brand or generic drug..." aria-label="Search verified medication" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchPreview" />
+              <button id="clearSearchBtn" class="search-clear-x hidden" type="button" aria-label="Clear search">×</button>
+              <div id="searchPreview" class="search-dropdown hidden" role="listbox" aria-live="polite"></div>
+            </form>
+            <button id="openScanBtn" class="scan-icon-btn" type="button" title="Scan Bottle Label" aria-label="Scan Bottle Label">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span id="scanBtnLabel">Scan</span>
+            </button>
           </div>
 
-          <button id="openScanBtn" class="cta-marigold" type="button">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span id="scanBtnLabel">Scan Bottle Label</span>
-          </button>
+          <!-- COMPACT ACTIVE MEDICATIONS LIST RIGHT IN CABINET (PHARMACY STYLE) -->
+          <div id="cabinetMiniList" class="cabinet-mini-list" aria-label="Current medications in cabinet"></div>
+
+          <!-- QUIET INLINE CLINICAL EXAMPLES (LIKE DRUGS.COM / MAYO CLINIC) -->
+          <div class="preset-inline-strip">
+            <span id="presetsLabel" class="preset-inline-label">Examples:</span>
+            <div id="scenarioList" class="scenario-inline-links"></div>
+          </div>
         </div>
       </aside>
 
@@ -232,6 +237,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=19"></script>
+  <script type="module" src="app.js?v=20"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ const clearSearchBtn = document.getElementById('clearSearchBtn');
 const searchPreview = document.getElementById('searchPreview');
 const addDrugForm = document.getElementById('addDrugForm');
 const scenarioList = document.getElementById('scenarioList');
+const cabinetMiniList = document.getElementById('cabinetMiniList');
 const activeMedList = document.getElementById('activeMedList');
 const medCountPill = document.getElementById('medCountPill');
 const tabMedCount = document.getElementById('tabMedCount');
@@ -48,8 +49,8 @@ const I18N = {
     cabinetHeading: 'Medicine Cabinet',
     clearAll: 'Clear all',
     searchPh: 'Add drug (Warfarin, Advil, Tylenol)...',
-    presetsLabel: 'Sample cabinets',
-    scanBtn: 'Scan Bottle Label',
+    presetsLabel: 'Examples:',
+    scanBtn: 'Scan',
     tabInteractions: 'Interactions & Fixes',
     tabLabels: 'FDA Labels',
     tabSchedule: 'Daily Schedule',
@@ -91,8 +92,8 @@ const I18N = {
     cabinetHeading: 'Botiquín Familiar',
     clearAll: 'Borrar todo',
     searchPh: 'Buscar medicamento (Warfarin, Advil, Tylenol)...',
-    presetsLabel: 'Ejemplos de botiquín',
-    scanBtn: 'Escanear Etiqueta',
+    presetsLabel: 'Ejemplos:',
+    scanBtn: 'Escanear',
     tabInteractions: 'Interacciones',
     tabLabels: 'Etiquetas FDA',
     tabSchedule: 'Horario Diario',
@@ -134,8 +135,8 @@ const I18N = {
     cabinetHeading: '家庭药箱',
     clearAll: '清空全部',
     searchPh: '搜索药物（如 Warfarin、Advil、Tylenol）...',
-    presetsLabel: '常见家庭药箱示例',
-    scanBtn: '扫描药瓶标签',
+    presetsLabel: '示例：',
+    scanBtn: '扫描',
     tabInteractions: '冲突与建议',
     tabLabels: 'FDA 标签',
     tabSchedule: '每日服药表',
@@ -288,11 +289,13 @@ function populateDatalist() {
 
 function renderScenarios() {
   scenarioList.innerHTML = '';
-  SAMPLE_CABINETS.forEach((sc) => {
+  const shortLabels = ['Blood-thinner triad', 'Kidney & potassium', 'Thyroid & antibiotic'];
+  SAMPLE_CABINETS.forEach((sc, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'scenario-btn';
-    btn.innerHTML = `<div><strong>${sc.title}</strong><span>${sc.subtitle}</span></div><span class="scenario-arrow">→</span>`;
+    btn.className = 'scenario-link';
+    btn.title = sc.subtitle;
+    btn.textContent = shortLabels[idx] || sc.title;
     btn.addEventListener('click', () => {
       state.meds = sc.drugs
         .map(id => DRUG_CATALOG.find(d => d.id === id))
@@ -301,6 +304,34 @@ function renderScenarios() {
       refreshAll();
     });
     scenarioList.appendChild(btn);
+  });
+}
+
+function renderCabinetMiniList(analysis) {
+  if (!cabinetMiniList) return;
+  if (!state.meds.length) {
+    cabinetMiniList.innerHTML = `<div class="cabinet-mini-empty">No medications added. Search above or click an example below.</div>`;
+    return;
+  }
+  cabinetMiniList.innerHTML = '';
+  state.meds.forEach((med) => {
+    const sev = getWorstForMed(med, analysis);
+    const row = document.createElement('div');
+    row.className = 'cabinet-mini-row';
+    row.innerHTML = `
+      <div class="cabinet-mini-left">
+        <span class="cabinet-mini-dot ${sev}" title="Status: ${sev}"></span>
+        <div style="min-width:0">
+          <div class="cabinet-mini-name">${med.name}</div>
+          <div class="cabinet-mini-sub">${med.brand.split(',')[0]} · ${med.ingredient}</div>
+        </div>
+      </div>
+      <button class="cabinet-mini-rm" type="button" aria-label="Remove ${med.name}">×</button>`;
+    row.querySelector('.cabinet-mini-rm').addEventListener('click', () => {
+      state.meds = state.meds.filter(m => m.id !== med.id);
+      refreshAll();
+    });
+    cabinetMiniList.appendChild(row);
   });
 }
 
@@ -803,6 +834,7 @@ function renderAudit() {
   applyLanguageUI();
   renderQuickShelf();
   const analysis = runFullAnalysis();
+  renderCabinetMiniList(analysis);
   renderBottles(analysis);
   renderConstellation(analysis);
 
@@ -883,35 +915,30 @@ function renderAudit() {
     const card = document.createElement('div');
     card.className = `alert-card ${item.severity}`;
     card.innerHTML = `
-      <div class="pair-stack">
-        ${renderSmallThumb(item.drugA)}
-        ${renderSmallThumb(item.drugB)}
-      </div>
-      <div class="alert-body">
-        <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
-        <h3>${item.title}</h3>
-        ${Array.isArray(item.organs) && item.organs.length ? `<div class="organ-tags">${item.organs.map(o => `<span class="organ-tag">${o}</span>`).join('')}</div>` : ''}
-        <p class="alert-plain">${item.summary}</p>
-        ${item.watchFor ? `<div class="watch-strip"><strong>${t.watchFor}</strong> ${item.watchFor}</div>` : ''}
-        <p class="alert-action-text">${item.action}</p>
-        <button class="alert-mech-toggle" type="button">${t.mechShow}</button>
-        <p class="alert-mech hidden">${item.mechanism}</p>
-      </div>
-      <div class="alert-side">
-        <span class="sev-pill">${item.severity === 'major' ? t.majorLabel : t.modLabel}</span>
-        <div class="alert-side-actions">
-          <button class="btn-card-speak" type="button" aria-label="Read aloud ${item.drugA} and ${item.drugB} warning" title="${t.listen}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+      <div class="clinical-row-head">
+        <div class="clinical-head-left">
+          <span class="sev-badge-solid">${item.severity === 'major' ? 'Major' : 'Moderate'}</span>
+          <span class="clinical-pair-title">${item.drugA} + ${item.drugB}</span>
+        </div>
+        <div class="clinical-head-actions">
+          <button class="btn-card-speak" type="button" aria-label="Read aloud ${item.drugA} and ${item.drugB} warning" title="${t.listen}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
           <button class="btn-fix" type="button">${t.testWithout} ${item.drugB}</button>
         </div>
+      </div>
+      <div class="clinical-row-body">
+        <h4 class="clinical-headline">${item.title}</h4>
+        <dl class="clinical-dl">
+          <dt>Clinical summary</dt>
+          <dd>${item.summary}</dd>
+          ${item.watchFor ? `<dt>${t.watchFor.replace(':', '')}</dt><dd>${item.watchFor}</dd>` : ''}
+          <dt>Management</dt>
+          <dd class="dd-action">${item.action}</dd>
+          <dt>Mechanism</dt>
+          <dd>${item.mechanism}</dd>
+        </dl>
       </div>`;
-    const mechToggle = card.querySelector('.alert-mech-toggle');
-    const mechText = card.querySelector('.alert-mech');
-    mechToggle.addEventListener('click', () => {
-      const hidden = mechText.classList.toggle('hidden');
-      mechToggle.textContent = hidden ? t.mechShow : t.mechHide;
-    });
     card.querySelector('.btn-card-speak').addEventListener('click', () => {
-      speakText(`${item.drugA} + ${item.drugB}. ${item.title}. ${item.summary} ${item.watchFor || ''} ${item.action}`);
+      speakText(`${item.drugA} and ${item.drugB}. ${item.title}. ${item.summary} ${item.watchFor || ''} ${item.action}`);
     });
     card.querySelector('.btn-fix').addEventListener('click', () => {
       const removed = state.meds.find(m => m.name === item.drugB);
