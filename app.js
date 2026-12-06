@@ -7,7 +7,7 @@ import {
   analyzeMedList,
 } from './js/drug-db.js';
 import { fetchOpenFDALabel } from './js/openfda.js';
-import { fetchMedPhoto } from './js/med-images.js?v=4';
+import { fetchMedPhoto } from './js/med-images.js?v=5';
 
 const state = {
   lang: 'en',
@@ -92,25 +92,48 @@ function renderScenarios() {
   });
 }
 
+function getVerifiedSuggestions(q) {
+  const lower = q.toLowerCase();
+  const fuzzy = DRUG_CATALOG.filter(
+    d => d.name.toLowerCase().includes(lower.slice(0, 3)) ||
+         d.brand.toLowerCase().includes(lower.slice(0, 3)) ||
+         d.ingredient.toLowerCase().includes(lower.slice(0, 3))
+  );
+  return (fuzzy.length ? fuzzy : DRUG_CATALOG).slice(0, 4);
+}
+
+function showUnverifiedNotice(rawQuery) {
+  const suggestions = getVerifiedSuggestions(rawQuery);
+  searchPreview.className = 'search-error';
+  searchPreview.innerHTML = `
+    <div><strong>"${rawQuery}" isn't in Marigold's verified database yet.</strong> To avoid guessing on unverified drugs, please pick a verified medication below:</div>
+    <div class="suggest-row">
+      ${suggestions.map(d => `<button class="suggest-chip" type="button" data-pick="${d.name}">${d.name} (${d.brand.split(',')[0]})</button>`).join('')}
+    </div>`;
+  searchPreview.querySelectorAll('.suggest-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      addDrugByText(btn.dataset.pick);
+      drugInput.value = '';
+      searchPreview.className = 'search-preview hidden';
+    });
+  });
+}
+
 function addDrugByText(rawText) {
   const q = rawText.trim();
-  if (!q) return;
+  if (!q) return false;
   const matched = findDrugByQuery(q);
-  const entry = matched || {
-    id: q.toLowerCase().replace(/[^a-z0-9]/g, '_'),
-    name: q.charAt(0).toUpperCase() + q.slice(1),
-    brand: 'Custom / OpenFDA Lookup',
-    ingredient: q.toLowerCase(),
-    class: 'OpenFDA Lookup',
-    timing: 'morning',
-    withFood: 'any',
-    note: 'Verify exact dosing instructions on your prescription label.',
-  };
+  if (!matched) {
+    showUnverifiedNotice(q);
+    return false;
+  }
 
-  if (!state.meds.some(m => m.id === entry.id)) {
-    state.meds.push(entry);
+  if (!state.meds.some(m => m.id === matched.id)) {
+    state.meds.push(matched);
     refreshAll();
   }
+  searchPreview.className = 'search-preview hidden';
+  return true;
 }
 
 async function ensureFDALabels() {
@@ -133,12 +156,29 @@ async function ensureFDALabels() {
           fetchMedPhoto(med.name, med.brand || '').then((photo) => {
             state.medPhotos.set(med.id, photo || 'none');
             renderMedList();
+            renderAudit();
           })
         );
       }
       await Promise.all(tasks);
     })
   );
+}
+
+function cleanFDAText(str) {
+  if (!str) return '';
+  return str.replace(/\s+/g, ' ').trim().slice(0, 260).replace(/\s+\S*$/, '') + '…';
+}
+
+function renderSmallThumb(medName, sizeClass = 'pair-thumb', swatchClass = 'pair-swatch') {
+  const idx = state.meds.findIndex(m => m.name === medName);
+  const med = idx >= 0 ? state.meds[idx] : null;
+  const pal = BOTTLE_PALETTES[Math.max(0, idx) % BOTTLE_PALETTES.length];
+  const photo = med ? state.medPhotos.get(med.id) : null;
+  if (photo && photo !== 'loading' && photo !== 'none') {
+    return `<img class="${sizeClass}" src="${photo.url}" alt="${medName}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`;
+  }
+  return `<div class="${swatchClass}" style="background:${pal.body};color:${pal.text}">${medName.slice(0, 2).toUpperCase()}</div>`;
 }
 
 // Build a crisp 3D-shaded SVG Pill Bottle (inspired by bold apothecary bottle cards)
@@ -322,9 +362,12 @@ function renderMedList() {
       if (isOpen) {
         drawerHtml = `
           <div class="fda-drawer">
-            <div><strong>Generic:</strong> ${fda.genericName} (${fda.manufacturer})</div>
-            ${fda.boxedWarning ? `<div style="margin-top:5px;color:#c21d46"><strong>FDA Boxed Warning:</strong> ${fda.boxedWarning}...</div>` : ''}
-            ${fda.interactionsText ? `<div style="margin-top:5px"><strong>FDA Label Excerpt:</strong> ${fda.interactionsText}...</div>` : ''}
+            <div class="fda-fact-row">
+              <span class="fda-fact-label">Official Generic &amp; Manufacturer</span>
+              <span>${fda.genericName} · ${fda.manufacturer}</span>
+            </div>
+            ${fda.boxedWarning ? `<div class="fda-boxed"><span class="fda-fact-label" style="color:#b31942">FDA Boxed Warning</span><div>${cleanFDAText(fda.boxedWarning)}</div></div>` : ''}
+            ${fda.interactionsText ? `<div class="fda-fact-row"><span class="fda-fact-label">FDA Drug Interaction Excerpt</span><span>${cleanFDAText(fda.interactionsText)}</span></div>` : ''}
           </div>`;
       }
     } else if (fda === 'none') {
@@ -344,7 +387,11 @@ function renderMedList() {
           ${thumbHtml}
           <div>
             <div class="med-name">${med.name}</div>
-            <div class="med-meta">${med.brand ? `${med.brand} · ` : ''}${med.class}</div>
+            <div class="med-meta">${med.class}</div>
+            <div class="med-tags">
+              <span class="med-tag">Brand: ${med.brand.split(',')[0]}</span>
+              <span class="med-tag">Active: ${med.ingredient}</span>
+            </div>
           </div>
         </div>
         <button class="remove-btn" type="button" aria-label="Remove ${med.name}">×</button>
@@ -422,16 +469,28 @@ function renderAudit() {
     card.className = `alert-card ${item.severity}`;
     card.innerHTML = `
       <div class="alert-top">
-        <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
+        <div class="alert-visual-pair">
+          ${renderSmallThumb(item.drugA)}
+          <span class="pair-link-icon">×</span>
+          ${renderSmallThumb(item.drugB)}
+          <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
+        </div>
         <span class="sev-pill">${item.severity} interaction</span>
       </div>
       <h3>${item.title}</h3>
       <p class="alert-plain">${item.summary}</p>
-      <p class="alert-mech"><strong>Clinical mechanism:</strong> ${item.mechanism}</p>
+      <button class="alert-mech-toggle" type="button">Why this happens</button>
+      <p class="alert-mech hidden"><strong>Clinical mechanism:</strong> ${item.mechanism}</p>
       <div class="alert-foot">
         <span class="alert-action-text">Next step: ${item.action}</span>
         <button class="btn-fix" type="button">Test Removing ${item.drugB}</button>
       </div>`;
+    const mechToggle = card.querySelector('.alert-mech-toggle');
+    const mechText = card.querySelector('.alert-mech');
+    mechToggle.addEventListener('click', () => {
+      const open = mechText.classList.toggle('hidden');
+      mechToggle.textContent = open ? 'Why this happens' : 'Hide clinical mechanism';
+    });
     card.querySelector('.btn-fix').addEventListener('click', () => {
       state.meds = state.meds.filter(m => m.name !== item.drugB);
       refreshAll();
@@ -468,7 +527,11 @@ function renderAudit() {
       <div class="slot-title">${slot.label}</div>
       ${
         slot.items.length
-          ? slot.items.map(it => `<div class="slot-med"><strong>${it.name}</strong><span>${it.note}</span></div>`).join('')
+          ? slot.items.map(it => `
+              <div class="slot-med">
+                ${renderSmallThumb(it.name, 'slot-thumb', 'slot-swatch')}
+                <div><strong>${it.name}</strong><span>${it.note}</span></div>
+              </div>`).join('')
           : `<span class="pane-intro">No doses scheduled in this window.</span>`
       }`;
     scheduleGrid.appendChild(sc);
@@ -506,40 +569,41 @@ function refreshAll() {
 // Event Wiring
 addDrugForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  addDrugByText(drugInput.value);
-  drugInput.value = '';
-  searchPreview.classList.add('hidden');
+  if (addDrugByText(drugInput.value)) {
+    drugInput.value = '';
+  }
 });
 
-// Live Visual Medication Search Preview (shows real bottle/tablet photo as user types)
+// Live Visual Medication Search Preview (strictly verified database matches only)
 drugInput.addEventListener('input', () => {
   clearTimeout(state.previewTimer);
   const q = drugInput.value.trim();
-  if (q.length < 3) {
-    searchPreview.classList.add('hidden');
+  if (q.length < 2) {
+    searchPreview.className = 'search-preview hidden';
     return;
   }
   state.previewTimer = setTimeout(async () => {
     const matched = findDrugByQuery(q);
-    const displayName = matched ? matched.name : q.charAt(0).toUpperCase() + q.slice(1);
-    const brandHint = matched ? matched.brand : '';
-    const subLabel = matched ? `${matched.brand} · Active: ${matched.ingredient}` : 'Looking up visual match & OpenFDA label...';
+    if (!matched) {
+      if (q.length >= 3) showUnverifiedNotice(q);
+      else searchPreview.className = 'search-preview hidden';
+      return;
+    }
 
+    searchPreview.className = 'search-preview';
     searchPreview.innerHTML = `
-      <div class="med-swatch" style="background:#f7c325;color:#111317">${displayName.slice(0, 2).toUpperCase()}</div>
+      <div class="med-swatch" style="width:52px;height:52px;border-radius:12px;background:#f7c325;color:#111317;font-size:0.8rem">${matched.name.slice(0, 2).toUpperCase()}</div>
       <div class="preview-meta">
-        <strong>${displayName}</strong>
-        <span>${subLabel}</span>
+        <strong>${matched.name}</strong>
+        <span>${matched.brand} · Active: ${matched.ingredient}</span>
       </div>
       <button class="preview-add-btn" type="button">Add</button>`;
-    searchPreview.classList.remove('hidden');
     searchPreview.querySelector('.preview-add-btn').addEventListener('click', () => {
-      addDrugByText(displayName);
+      addDrugByText(matched.name);
       drugInput.value = '';
-      searchPreview.classList.add('hidden');
     });
 
-    const photo = await fetchMedPhoto(displayName, brandHint);
+    const photo = await fetchMedPhoto(matched.name, matched.brand);
     if (drugInput.value.trim().toLowerCase() !== q.toLowerCase()) return;
     if (photo?.url) {
       const swatch = searchPreview.querySelector('.med-swatch');
@@ -547,13 +611,13 @@ drugInput.addEventListener('input', () => {
         const img = document.createElement('img');
         img.className = 'preview-thumb';
         img.src = photo.url;
-        img.alt = `${displayName} photo`;
+        img.alt = `${matched.name} photo`;
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => img.replaceWith(swatch);
         swatch.replaceWith(img);
       }
     }
-  }, 260);
+  }, 240);
 });
 
 clearAllBtn.addEventListener('click', () => {
