@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="page-bg">
@@ -51,23 +51,9 @@
           <p id="verdictSub">Verified live against U.S. FDA labels. Tap any bottle to inspect its label or test removing an OTC conflict.</p>
         </div>
 
-        <!-- Live 3D Pill Bottle Showcase + Right Vertical Stat Orbs -->
+        <!-- Live 3D Photorealistic Pill Bottle Showcase (Full Width, Centered) -->
         <div class="bottle-arena-wrap">
           <div id="bottleShowcase" class="bottle-showcase" aria-label="Active medication bottles"></div>
-          <div class="stat-orbs" aria-label="Safety counts">
-            <div class="stat-orb active-orb" title="Major Conflicts">
-              <strong id="statMajor">0</strong>
-              <span>Maj</span>
-            </div>
-            <div class="stat-orb" title="Moderate Cautions">
-              <strong id="statMod">0</strong>
-              <span>Mod</span>
-            </div>
-            <div class="stat-orb" title="Food & Timing Notes">
-              <strong id="statFood">0</strong>
-              <span>Food</span>
-            </div>
-          </div>
         </div>
 
         <!-- Overlapping Crisp White Bottom Sheet (Cabinet Controls & Quick Presets) -->
@@ -108,7 +94,7 @@
             <button class="a-tab active" data-tab="interactions" type="button" role="tab" aria-selected="true">Interactions &amp; Fixes</button>
             <button class="a-tab" data-tab="cabinet" type="button" role="tab" aria-selected="false">FDA Labels (<span id="tabMedCount">3</span>)</button>
             <button class="a-tab" data-tab="schedule" type="button" role="tab" aria-selected="false">Daily Schedule</button>
-            <button class="a-tab" data-tab="pharmacist" type="button" role="tab" aria-selected="false">Pharmacist Note</button>
+            <button class="a-tab" data-tab="pharmacist" type="button" role="tab" aria-selected="false">Doctor Note</button>
           </div>
 
           <div class="a11y-bar" role="group" aria-label="Accessibility controls">
@@ -139,12 +125,11 @@
           <!-- SIMULATION UNDO BAR (APPEARS WHEN TESTING REMOVALS) -->
           <div id="undoBanner" class="undo-banner hidden" aria-live="polite"></div>
 
-          <!-- UNDERSTATED CAREGIVER Q&A BAR -->
+          <!-- UNDERSTATED CAREGIVER Q&A BAR (SINGLE ACTION) -->
           <div class="ai-counselor-card" aria-live="polite">
             <form id="geminiQuestionForm" class="ai-bar-row">
-              <input id="geminiQuestionInput" type="text" placeholder="Ask a question about these medications (e.g. safer pain reliever with Warfarin)..." aria-label="Ask a caregiver question" />
-              <button id="askBtnSubmit" class="btn-subtle" type="submit">Ask</button>
-              <button id="askGeminiBtn" class="btn-ink" type="button">Plain-language summary</button>
+              <input id="geminiQuestionInput" type="text" placeholder="Ask a question about these medications, or click Explain for a plain-language summary..." aria-label="Ask a caregiver question" />
+              <button id="askGeminiBtn" class="btn-ink" type="submit">Explain</button>
             </form>
             <div id="geminiOutput" class="ai-output hidden"></div>
           </div>
@@ -152,8 +137,8 @@
           <div id="alertsContainer" class="alerts-stack"></div>
           <div id="foodContainer" class="food-stack"></div>
 
-          <!-- ACCESSIBLE VISUAL QUICK-ADD SHELF (NO TYPING REQUIRED) -->
-          <div class="quick-shelf">
+          <!-- ACCESSIBLE VISUAL QUICK-ADD SHELF (SHOWN WHEN CABINET HAS < 2 MEDS) -->
+          <div id="quickShelfWrap" class="quick-shelf hidden">
             <div class="quick-shelf-head">
               <span id="quickShelfLabel" class="mini-label">Quick-add common household medicines (tap to add)</span>
             </div>
@@ -173,24 +158,24 @@
           <div id="scheduleGrid" class="schedule-grid"></div>
         </section>
 
-        <!-- TAB 4: PHARMACIST QUESTIONS & SAFETY GUARDRAILS -->
+        <!-- TAB 4: STRUCTURED PRINTABLE DOCTOR & PHARMACIST HANDOFF NOTE -->
         <section id="pane-pharmacist" class="a-pane">
-          <div class="note-card">
-            <div class="note-card-head">
-              <div>
-                <span class="mini-label">Multilingual Family &amp; Caregiver Export</span>
-                <h3>Questions for Your Pharmacist</h3>
+          <div class="doc-note-sheet">
+            <div class="doc-note-header">
+              <div class="doc-note-brand">
+                <img src="assets/marigold-pup.png" alt="Marigold" width="32" height="32" />
+                <div>
+                  <h3 id="docNoteTitle">Doctor &amp; Pharmacist Medication Summary</h3>
+                  <span id="docNoteMeta" class="doc-note-meta">Prepared with Marigold · Verified against live U.S. FDA OpenFDA labels</span>
+                </div>
               </div>
-              <button id="copyCardBtn" class="cta-marigold cta-sm" type="button">Copy Note</button>
+              <div class="doc-note-actions">
+                <button id="copyCardBtn" class="btn-subtle" type="button">Copy Text</button>
+                <button id="printNoteBtn" class="btn-ink" type="button">Print / Save PDF</button>
+              </div>
             </div>
-            <textarea id="pharmacistOutput" rows="11" readonly></textarea>
-          </div>
 
-          <div class="guardrail-card">
-            <span class="mini-label">Safety Guardrails &amp; Limitations</span>
-            <p class="pane-intro">
-              Marigold is an educational medication-literacy companion backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney or liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
-            </p>
+            <div id="doctorNoteBody" class="doc-note-body"></div>
           </div>
         </section>
         <!-- TRUSTWORTHY ACCESSIBLE SAFETY FOOTER -->
@@ -243,6 +228,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=14"></script>
+  <script type="module" src="app.js?v=15"></script>
 </body>
 </html>

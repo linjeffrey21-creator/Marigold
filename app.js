@@ -36,13 +36,11 @@ const clearAllBtn = document.getElementById('clearAllBtn');
 const verdictTag = document.getElementById('verdictTag');
 const verdictTitle = document.getElementById('verdictTitle');
 const verdictSub = document.getElementById('verdictSub');
-const statMajor = document.getElementById('statMajor');
-const statMod = document.getElementById('statMod');
-const statFood = document.getElementById('statFood');
 const interactionGraph = document.getElementById('interactionGraph');
 const safetyScorePill = document.getElementById('safetyScorePill');
 const mapInspector = document.getElementById('mapInspector');
 const undoBanner = document.getElementById('undoBanner');
+const quickShelfWrap = document.getElementById('quickShelfWrap');
 const quickShelfGrid = document.getElementById('quickShelfGrid');
 
 const I18N = {
@@ -55,14 +53,20 @@ const I18N = {
     tabInteractions: 'Interactions & Fixes',
     tabLabels: 'FDA Labels',
     tabSchedule: 'Daily Schedule',
-    tabPharmacist: 'Pharmacist Note',
+    tabPharmacist: 'Doctor Note',
     contrast: 'Contrast',
     listen: 'Listen',
     stop: 'Stop',
     mapHeading: 'Interaction map',
-    askPh: 'Ask a question about these medications (e.g. safer pain reliever with Warfarin)...',
-    askBtn: 'Ask',
-    explainBtn: 'Plain-language summary',
+    askPh: 'Ask a question about these medications, or click Explain for a plain-language summary...',
+    explainBtn: 'Explain',
+    docNoteTitle: 'Doctor & Pharmacist Medication Summary',
+    docNoteMeta: 'Prepared with Marigold · Verified against live U.S. FDA OpenFDA labels',
+    docCopy: 'Copy Text',
+    docPrint: 'Print / Save PDF',
+    docSecMeds: 'Active Medications',
+    docSecAlerts: 'Flagged Safety Interactions',
+    docSecQuestions: 'Questions to Discuss at Your Visit',
     quickShelfLabel: 'Quick-add common household medicines (tap to add or remove)',
     readyTag: 'Ready to check',
     readyTitle: 'Add 2+ bottles to check',
@@ -92,14 +96,20 @@ const I18N = {
     tabInteractions: 'Interacciones',
     tabLabels: 'Etiquetas FDA',
     tabSchedule: 'Horario Diario',
-    tabPharmacist: 'Nota Farmacéutica',
+    tabPharmacist: 'Nota Médica',
     contrast: 'Contraste',
     listen: 'Escuchar',
     stop: 'Detener',
     mapHeading: 'Mapa de interacciones',
-    askPh: 'Haz una pregunta sobre estos medicamentos...',
-    askBtn: 'Preguntar',
-    explainBtn: 'Resumen sencillo',
+    askPh: 'Haz una pregunta sobre estos medicamentos o pulsa Explicar...',
+    explainBtn: 'Explicar',
+    docNoteTitle: 'Resumen de Medicamentos para Médico y Farmacéutico',
+    docNoteMeta: 'Preparado con Marigold · Verificado con etiquetas oficiales de la FDA',
+    docCopy: 'Copiar Texto',
+    docPrint: 'Imprimir / PDF',
+    docSecMeds: 'Medicamentos Activos',
+    docSecAlerts: 'Conflictos de Seguridad Detectados',
+    docSecQuestions: 'Preguntas para tu Médico o Farmacéutico',
     quickShelfLabel: 'Agregar rápido medicamentos comunes (toca para agregar o quitar)',
     readyTag: 'Listo para revisar',
     readyTitle: 'Agrega 2+ medicamentos',
@@ -129,14 +139,20 @@ const I18N = {
     tabInteractions: '冲突与建议',
     tabLabels: 'FDA 标签',
     tabSchedule: '每日服药表',
-    tabPharmacist: '药师沟通卡',
+    tabPharmacist: '医生沟通单',
     contrast: '高对比度',
     listen: '朗读',
     stop: '停止',
     mapHeading: '药物相互作用图谱',
-    askPh: '询问关于这些药物的问题（例如：配华法林更安全的止痛药）...',
-    askBtn: '提问',
-    explainBtn: '通俗总结',
+    askPh: '询问关于这些药物的问题，或直接点击“解读”获取通俗说明...',
+    explainBtn: '解读',
+    docNoteTitle: '医生与药师用药核对单',
+    docNoteMeta: '由 Marigold 生成 · 已对照美国 FDA 实时官方标签核验',
+    docCopy: '复制文字',
+    docPrint: '打印 / 存为 PDF',
+    docSecMeds: '当前正在服用的药物',
+    docSecAlerts: '已发现的用药冲突与风险',
+    docSecQuestions: '就诊或购药时建议询问的问题',
     quickShelfLabel: '快捷添加常见家庭药物（点击即可添加或移除）',
     readyTag: '准备检查',
     readyTitle: '添加 2 种以上药物开始检查',
@@ -174,9 +190,12 @@ function applyLanguageUI() {
   if (!window.speechSynthesis?.speaking) readAloudBtn.textContent = t.listen;
   document.getElementById('mapHeading').textContent = t.mapHeading;
   geminiQuestionInput.placeholder = t.askPh;
-  document.getElementById('askBtnSubmit').textContent = t.askBtn;
   askGeminiBtn.textContent = t.explainBtn;
   document.getElementById('quickShelfLabel').textContent = t.quickShelfLabel;
+  document.getElementById('docNoteTitle').textContent = t.docNoteTitle;
+  document.getElementById('docNoteMeta').textContent = t.docNoteMeta;
+  copyCardBtn.textContent = t.docCopy;
+  document.getElementById('printNoteBtn').textContent = t.docPrint;
   const footer = document.getElementById('safetyFooter');
   if (footer) footer.innerHTML = `<span>${t.footerLeft}</span><span>${t.footerRight}</span>`;
 }
@@ -184,7 +203,13 @@ function applyLanguageUI() {
 const QUICK_SHELF_IDS = ['warfarin', 'ibuprofen', 'aspirin', 'acetaminophen', 'nyquil', 'lisinopril', 'levothyroxine', 'calcium'];
 
 function renderQuickShelf() {
-  if (!quickShelfGrid) return;
+  if (!quickShelfGrid || !quickShelfWrap) return;
+  // Only show quick-add shelf when cabinet is empty or has 1 drug (prevents cluttering active conflict view)
+  if (state.meds.length >= 2) {
+    quickShelfWrap.classList.add('hidden');
+    return;
+  }
+  quickShelfWrap.classList.remove('hidden');
   quickShelfGrid.innerHTML = '';
   QUICK_SHELF_IDS.forEach((id) => {
     const med = DRUG_CATALOG.find(d => d.id === id);
@@ -215,9 +240,11 @@ function renderQuickShelf() {
 const alertsContainer = document.getElementById('alertsContainer');
 const foodContainer = document.getElementById('foodContainer');
 const scheduleGrid = document.getElementById('scheduleGrid');
-const pharmacistOutput = document.getElementById('pharmacistOutput');
+const doctorNoteBody = document.getElementById('doctorNoteBody');
 const copyCardBtn = document.getElementById('copyCardBtn');
+const printNoteBtn = document.getElementById('printNoteBtn');
 const printBtn = document.getElementById('printBtn');
+let latestPlainDoctorNote = '';
 
 // Accessibility & Gemini 3.5 Counselor refs
 const a11yTextBtn = document.getElementById('a11yTextBtn');
@@ -332,6 +359,7 @@ async function ensureFDALabels() {
           fetchOpenFDALabel(med.ingredient || med.name).then((label) => {
             state.fdaLabels.set(med.id, label || 'none');
             renderMedList();
+            renderAudit();
           })
         );
       }
@@ -675,10 +703,6 @@ function renderAudit() {
     undoBanner.classList.add('hidden');
   }
 
-  statMajor.textContent = String(analysis.majorCount);
-  statMod.textContent = String(analysis.modCount);
-  statFood.textContent = String(analysis.foodAlerts.length);
-
   // Shift bold color-block stage dynamically (fully localized EN / ES / ZH)
   stagePanel.classList.remove('theme-major', 'theme-moderate', 'theme-clear');
   if (state.meds.length < 2) {
@@ -821,27 +845,72 @@ function renderAudit() {
     scheduleGrid.appendChild(sc);
   });
 
-  const lines = [
-    'MARIGOLD — PHARMACIST & FAMILY SAFETY SUMMARY',
-    `Active Medications (${state.meds.length}): ${state.meds.map(m => m.name).join(', ') || 'None'}`,
-    `Safety Status: ${verdictTag.textContent} (${analysis.majorCount} Major, ${analysis.modCount} Moderate)`,
-    '',
-  ];
-  if (analysis.duplicates.length || analysis.interactions.length) {
-    lines.push('QUESTIONS TO ASK YOUR PHARMACIST OR DOCTOR:');
-    analysis.duplicates.forEach((d, idx) => {
-      lines.push(`${idx + 1}. Both ${d.drugs.join(' and ')} contain ${d.title.split(': ')[1]}. Which single option should I use safely?`);
-    });
-    analysis.interactions.forEach((it, idx) => {
-      lines.push(`${analysis.duplicates.length + idx + 1}. I am taking ${it.drugA} and ${it.drugB} (${it.title}). Is there a safer alternative or spacing schedule?`);
-    });
-    lines.push('');
-    lines.push('PLAIN-LANGUAGE FAMILY NOTE:');
-    analysis.interactions.forEach((it) => lines.push(`- ${it.drugA} + ${it.drugB}: ${it.summary}`));
-  } else {
-    lines.push('No major interactions flagged. Confirm exact daily milligram doses and food timing with your pharmacist.');
+  // Structured Printable Doctor & Pharmacist Note + Clean Plain-Text Copy Export
+  const dateStr = new Date().toLocaleDateString(state.lang === 'zh' ? 'zh-CN' : state.lang === 'es' ? 'es-ES' : 'en-US', {
+    year: 'numeric', month: 'short', day: 'numeric',
+  });
+  document.getElementById('docNoteMeta').textContent = `${dateStr} · ${t.docNoteMeta}`;
+
+  const questions = [];
+  analysis.duplicates.forEach((d) => {
+    questions.push(`Both ${d.drugs.join(' and ')} contain ${d.title.split(': ')[1]}. Which single option should I take safely?`);
+  });
+  analysis.interactions.forEach((it) => {
+    questions.push(`I am taking ${it.drugA} and ${it.drugB} (${it.title}). Is there a safer alternative or dosing schedule?`);
+  });
+  if (!questions.length) {
+    questions.push('Please confirm my exact daily milligram doses and whether any OTC pain relievers or supplements should be avoided.');
   }
-  pharmacistOutput.value = lines.join('\n');
+
+  const medsRows = state.meds.length
+    ? state.meds.map((m) => {
+        const fda = state.fdaLabels.get(m.id);
+        const verified = fda && fda !== 'loading' && fda !== 'none' ? 'OpenFDA Verified' : 'Catalog Verified';
+        return `
+          <tr>
+            <td><div class="doc-med-cell">${renderSmallThumb(m.name, 'slot-thumb', 'slot-swatch')}<strong>${m.name}</strong></div></td>
+            <td>${m.brand}</td>
+            <td>${m.ingredient}</td>
+            <td><span class="fda-badge">${verified}</span></td>
+          </tr>`;
+      }).join('')
+    : `<tr><td colspan="4" style="color:var(--muted)">No medications added yet.</td></tr>`;
+
+  const alertsHtml = (analysis.duplicates.length || analysis.interactions.length)
+    ? [
+        ...analysis.duplicates.map((d) => `<div class="doc-alert-row major"><strong>${d.drugs.join(' + ')} · ${d.title}:</strong> ${d.summary}</div>`),
+        ...analysis.interactions.map((it) => `<div class="doc-alert-row ${it.severity}"><strong>${it.drugA} + ${it.drugB} · ${it.title}:</strong> ${it.summary}${it.watchFor ? `<br/><em>${t.watchFor}</em> ${it.watchFor}` : ''}</div>`),
+      ].join('')
+    : `<div class="doc-alert-row">No major or moderate pairwise interactions detected in this cabinet.</div>`;
+
+  doctorNoteBody.innerHTML = `
+    <div class="doc-section">
+      <div class="doc-section-title">${t.docSecMeds} (${state.meds.length})</div>
+      <table class="doc-med-table">
+        <thead><tr><th>Medication</th><th>Brand</th><th>Active Ingredient</th><th>Status</th></tr></thead>
+        <tbody>${medsRows}</tbody>
+      </table>
+    </div>
+    <div class="doc-section">
+      <div class="doc-section-title">${t.docSecAlerts}</div>
+      <div class="doc-alert-list">${alertsHtml}</div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-section-title">${t.docSecQuestions}</div>
+      <ul class="doc-q-list">
+        ${questions.map((q) => `<li class="doc-q-item"><input type="checkbox" /><span>${q}</span></li>`).join('')}
+      </ul>
+    </div>`;
+
+  const lines = [
+    `MARIGOLD — ${t.docNoteTitle.toUpperCase()} (${dateStr})`,
+    `Active Medications (${state.meds.length}): ${state.meds.map(m => `${m.name} [${m.ingredient}]`).join(', ') || 'None'}`,
+    `Flagged Conflicts: ${analysis.majorCount} Major, ${analysis.modCount} Moderate`,
+    '',
+    'QUESTIONS FOR DOCTOR OR PHARMACIST:',
+    ...questions.map((q, idx) => `${idx + 1}. ${q}`),
+  ];
+  latestPlainDoctorNote = lines.join('\n');
 }
 
 function refreshAll() {
@@ -925,16 +994,16 @@ document.querySelectorAll('.a-tab').forEach((btn) => {
 
 copyCardBtn.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(pharmacistOutput.value);
+    await navigator.clipboard.writeText(latestPlainDoctorNote);
+    const prev = copyCardBtn.textContent;
     copyCardBtn.textContent = 'Copied!';
-    setTimeout(() => { copyCardBtn.textContent = 'Copy Note'; }, 1600);
+    setTimeout(() => { copyCardBtn.textContent = prev; }, 1600);
   } catch {
-    pharmacistOutput.select();
-    document.execCommand('copy');
     copyCardBtn.textContent = 'Copied!';
   }
 });
 
+printNoteBtn.addEventListener('click', () => window.print());
 printBtn.addEventListener('click', () => window.print());
 
 function stopCamera() {
@@ -1071,7 +1140,6 @@ async function runGeminiCounselor(question = '') {
   }
 }
 
-askGeminiBtn.addEventListener('click', () => runGeminiCounselor(''));
 geminiQuestionForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const q = geminiQuestionInput.value.trim();

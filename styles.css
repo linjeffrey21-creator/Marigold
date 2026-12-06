@@ -225,23 +225,22 @@ html, body {
   opacity: 0.88;
 }
 
-/* 3D BOTTLE ARENA + VERTICAL ORB STATS */
+/* FULL-WIDTH CENTERED 3D BOTTLE SHOWCASE */
 .bottle-arena-wrap {
-  display: grid;
-  grid-template-columns: 1fr 46px;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px 14px 16px;
-  min-height: 186px;
+  justify-content: center;
+  padding: 12px 18px 16px;
+  min-height: 194px;
 }
 
 .bottle-showcase {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 14px;
   flex-wrap: nowrap;
-  min-height: 174px;
+  min-height: 178px;
 }
 
 .bottle-btn {
@@ -269,8 +268,8 @@ html, body {
 }
 .real-bottle-wrap {
   position: relative;
-  width: 92px;
-  height: 152px;
+  width: 102px;
+  height: 164px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1316,29 +1315,124 @@ body.a11y-contrast .sheet-sub {
 .slot-med strong { display: block; font-size: 0.85rem; font-weight: 800; }
 .slot-med span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
-/* PHARMACIST NOTE */
-.note-card, .guardrail-card {
-  background: var(--surface-soft);
-  border-radius: 22px;
-  padding: 16px 18px;
+/* STRUCTURED PRINTABLE DOCTOR & PHARMACIST NOTE */
+.doc-note-sheet {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.doc-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--line);
+}
+.doc-note-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.doc-note-brand h3 {
+  margin: 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.doc-note-meta {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.doc-note-actions {
+  display: flex;
+  gap: 8px;
+}
+.doc-note-body {
+  padding: 18px 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 18px;
 }
-.note-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.note-card-head h3 { margin: 2px 0 0; font-size: 1.02rem; font-weight: 800; }
-
-textarea {
-  width: 100%;
-  padding: 14px;
-  border-radius: 16px;
-  border: 1.5px solid var(--line);
-  background: var(--white);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
-  line-height: 1.52;
+.doc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.doc-section-title {
+  font-size: 0.76rem;
+  font-weight: 800;
   color: var(--ink);
-  resize: vertical;
+  letter-spacing: 0.01em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-med-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+}
+.doc-med-table th {
+  text-align: left;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-med-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #f0f2f5;
+  vertical-align: middle;
+}
+.doc-med-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.doc-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doc-alert-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--amber);
+  background: #fafbfc;
+  font-size: 0.81rem;
+  line-height: 1.46;
+}
+.doc-alert-row.major { border-left-color: var(--red); background: #fff9fa; }
+.doc-alert-row strong { color: var(--ink); }
+.doc-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-q-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.doc-q-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+  cursor: pointer;
 }
 
 /* SCANNER MODAL */
