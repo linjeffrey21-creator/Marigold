@@ -211,10 +211,10 @@ html, body {
 /* 3D BOTTLE ARENA + VERTICAL ORB STATS */
 .bottle-arena-wrap {
   display: grid;
-  grid-template-columns: 1fr 48px;
+  grid-template-columns: 1fr 46px;
   align-items: center;
-  gap: 6px;
-  padding: 10px 18px 14px 20px;
+  gap: 8px;
+  padding: 10px 16px 14px 16px;
   min-height: 186px;
 }
 
@@ -222,7 +222,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
   flex-wrap: nowrap;
   min-height: 174px;
 }
@@ -252,12 +252,26 @@ html, body {
 }
 .real-bottle-wrap {
   position: relative;
-  width: 96px;
-  height: 156px;
+  width: 92px;
+  height: 152px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.bottle-status-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(17, 19, 23, 0.32);
+  z-index: 2;
+}
+.bottle-status-dot.major { background: #e11d48; }
+.bottle-status-dot.moderate { background: #f59e0b; }
+.bottle-status-dot.clear { background: #10b981; }
 .real-bottle-img {
   width: 100%;
   height: 100%;
@@ -268,34 +282,33 @@ html, body {
 }
 .real-bottle-label {
   position: absolute;
-  top: 28%;
-  left: 14%;
-  right: 14%;
-  bottom: 33%;
+  top: 29%;
+  left: 17%;
+  right: 17%;
+  bottom: 34%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   text-align: center;
   pointer-events: none;
 }
 .bottle-mark {
-  opacity: 0.86;
+  opacity: 0.84;
   margin-bottom: 1px;
 }
 .bottle-drug-name {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.05;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
 }
 .bottle-drug-sub {
-  font-size: 0.54rem;
+  font-size: 0.5rem;
   font-weight: 600;
-  opacity: 0.8;
-  letter-spacing: 0.01em;
+  opacity: 0.78;
 }
 
 .stat-orbs {
@@ -775,7 +788,21 @@ body.a11y-contrast .sheet-sub {
   align-items: center;
   gap: 10px;
 }
+.map-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .web-banner-head h3 { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+.score-pill {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.score-pill.score-major { background: var(--red-soft); color: var(--red); }
+.score-pill.score-moderate { background: var(--amber-soft); color: var(--amber); }
+.score-pill.score-clear { background: var(--sage-soft); color: var(--sage); }
 
 .legend-pills {
   display: flex;
@@ -792,9 +819,47 @@ body.a11y-contrast .sheet-sub {
 
 #interactionGraph {
   width: 100%;
-  height: 184px;
+  height: 196px;
   display: block;
 }
+.map-inspector {
+  font-size: 0.74rem;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid #e6e9ef;
+  border-radius: 10px;
+  padding: 7px 11px;
+  line-height: 1.4;
+}
+.map-inspector strong { color: var(--ink); }
+
+.undo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--sage-soft);
+  border: 1px solid #bfe3cd;
+  color: var(--sage);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.undo-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--sage);
+  background: #ffffff;
+  color: var(--sage);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.undo-btn:hover { background: var(--sage); color: #ffffff; }
 
 /* CLEAN, BALANCED BOTTOM CONFLICT ROWS */
 .alerts-stack { display: flex; flex-direction: column; gap: 0; }
@@ -875,6 +940,31 @@ body.a11y-contrast .sheet-sub {
   color: var(--sage);
   line-height: 1.42;
 }
+.organ-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.organ-tag {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #4b5563;
+  background: #f1f3f6;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.watch-strip {
+  margin-top: 3px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #faf8f5;
+  border-left: 2.5px solid #d97706;
+  font-size: 0.75rem;
+  color: #4a3f32;
+  line-height: 1.42;
+}
+.watch-strip strong { color: #1f1912; }
 .alert-mech { margin: 4px 0 0; font-size: 0.77rem; color: var(--muted); line-height: 1.48; }
 .alert-mech-toggle {
   border: 0;

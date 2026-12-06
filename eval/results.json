@@ -3,7 +3,7 @@
   "catalog_size": 24,
   "clinical_rule_count": 13,
   "vignettes_evaluated": 20,
-  "elapsed_ms": 0.19,
+  "elapsed_ms": 0.29,
   "metrics": {
     "major_interaction_sensitivity": 1.0,
     "major_false_negative_rate": 0.0,

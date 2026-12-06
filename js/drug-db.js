@@ -1,4 +1,4 @@
-// MedCheck — Curated Clinical Drug Catalog, Active Ingredient Map,
+// Marigold — Curated Clinical Drug Catalog, Active Ingredient Map,
 // Verified Drug-Drug / Duplicate-Therapy / Food-Timing Interaction Rules & Multilingual Translations
 
 export const DRUG_CATALOG = [
@@ -33,6 +33,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['warfarin', 'ibuprofen'],
     severity: 'major',
+    shortTag: 'GI bleeding',
+    organs: ['Stomach / GI', 'Blood clotting'],
+    watchFor: 'Unusual bruising, dark or tarry stools, stomach pain, dizziness, or bleeding that will not stop.',
     title: 'Severe Internal & GI Bleeding Risk',
     mechanism: 'NSAIDs irritate the stomach lining and impair platelet clotting while warfarin blocks clotting factors.',
     plain: {
@@ -45,6 +48,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['warfarin', 'aspirin'],
     severity: 'major',
+    shortTag: 'Dual bleeding',
+    organs: ['Blood clotting', 'Stomach / GI'],
+    watchFor: 'Pink or dark urine, nosebleeds lasting over 10 minutes, new bruising, or coughing up blood.',
     title: 'Major Dual-Antithrombotic Bleeding Hazard',
     mechanism: 'Additive anticoagulation and antiplatelet inhibition significantly elevate hemorrhage risk.',
     plain: {
@@ -57,6 +63,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['ibuprofen', 'aspirin'],
     severity: 'moderate',
+    shortTag: 'Ulcer & heart',
+    organs: ['Stomach lining', 'Platelets'],
+    watchFor: 'Burning upper stomach pain, heartburn that worsens, or dark stools.',
     title: 'Stomach Ulcer Risk & Blunted Heart Protection',
     mechanism: 'Ibuprofen competes with aspirin at the COX-1 platelet binding site and doubles GI irritation.',
     plain: {
@@ -69,6 +78,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['ibuprofen', 'naproxen'],
     severity: 'major',
+    shortTag: 'Double NSAID',
+    organs: ['Stomach / GI', 'Kidneys'],
+    watchFor: 'Stomach cramps, nausea, ankle swelling, or reduced urination.',
     title: 'Duplicate NSAID Stacking',
     mechanism: 'Both drugs inhibit COX-1/COX-2, compounding GI bleeding and acute kidney injury risk without extra pain relief.',
     plain: {
@@ -81,6 +93,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['lisinopril', 'ibuprofen'],
     severity: 'moderate',
+    shortTag: 'Kidney strain',
+    organs: ['Kidneys', 'Blood pressure'],
+    watchFor: 'Higher blood pressure readings, ankle swelling, fatigue, or lower urine output.',
     title: 'Kidney Strain & Reduced Blood Pressure Control',
     mechanism: 'NSAIDs constrict renal afferent arterioles while ACE inhibitors dilate efferent arterioles, lowering kidney filtration.',
     plain: {
@@ -93,6 +108,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['lisinopril', 'potassium'],
     severity: 'major',
+    shortTag: 'High potassium',
+    organs: ['Heart rhythm', 'Kidneys'],
+    watchFor: 'Muscle weakness, tingling, nausea, or irregular / skipped heartbeats.',
     title: 'Dangerous High Blood Potassium (Hyperkalemia)',
     mechanism: 'ACE inhibitors reduce aldosterone-mediated potassium excretion; added potassium can trigger cardiac arrhythmias.',
     plain: {
@@ -105,6 +123,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['atorvastatin', 'clarithromycin'],
     severity: 'major',
+    shortTag: 'Muscle injury',
+    organs: ['Muscles', 'Liver / Kidneys'],
+    watchFor: 'Unexplained muscle aches, tenderness, weakness, or dark tea-colored urine.',
     title: 'High Risk of Severe Muscle Breakdown (Rhabdomyolysis)',
     mechanism: 'Clarithromycin strongly inhibits CYP3A4, multiplying blood atorvastatin concentrations several-fold.',
     plain: {
@@ -117,6 +138,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['levothyroxine', 'calcium'],
     severity: 'moderate',
+    shortTag: 'Space 4h+',
+    organs: ['Thyroid absorption'],
+    watchFor: 'Returning fatigue, feeling cold, weight gain, or elevated TSH on lab tests.',
     title: 'Blocked Thyroid Medication Absorption',
     mechanism: 'Calcium binds levothyroxine in the GI tract, forming an insoluble complex that prevents absorption.',
     plain: {
@@ -124,12 +148,15 @@ export const INTERACTION_RULES = [
       es: 'El Calcio impide que tu cuerpo absorba la Levotiroxina si se toman juntos.',
       zh: '钙片与左甲状腺素同服会在肠道结合，严重降低甲状腺素的吸收。',
     },
-    action: 'Space Levothyroxine and Calcium at least 4 hours apart (MedCheck automatically separates them in your schedule).',
+    action: 'Space Levothyroxine and Calcium at least 4 hours apart (Marigold automatically separates them in your schedule).',
     spacingHours: 4,
   },
   {
     pair: ['ciprofloxacin', 'calcium'],
     severity: 'moderate',
+    shortTag: 'Space 4h+',
+    organs: ['Antibiotic efficacy'],
+    watchFor: 'Infection symptoms failing to improve after 48–72 hours of treatment.',
     title: 'Antibiotic Inactivation by Calcium Chelation',
     mechanism: 'Divalent calcium ions chelate ciprofloxacin in the gut, cutting antibiotic absorption by over 50%.',
     plain: {
@@ -143,6 +170,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['omeprazole', 'clopidogrel'],
     severity: 'major',
+    shortTag: 'Clot risk',
+    organs: ['Heart / Platelets'],
+    watchFor: 'Chest tightness, shortness of breath, or sudden numbness (seek emergency care).',
     title: 'Reduced Blood-Thinner Protection (CYP2C19 Block)',
     mechanism: 'Omeprazole inhibits CYP2C19, preventing clopidogrel from converting into its active antiplatelet form.',
     plain: {
@@ -155,6 +185,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['sertraline', 'stjohnswort'],
     severity: 'major',
+    shortTag: 'Serotonin risk',
+    organs: ['Nervous system', 'Heart rate'],
+    watchFor: 'Sudden agitation, heavy sweating, rapid heartbeat, shivering, or muscle stiffness.',
     title: 'Serotonin Syndrome Warning',
     mechanism: 'Additive serotonergic stimulation can cause agitation, rapid heart rate, high fever, and muscle rigidity.',
     plain: {
@@ -167,6 +200,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['prednisone', 'ibuprofen'],
     severity: 'moderate',
+    shortTag: 'Ulcer risk',
+    organs: ['Stomach lining'],
+    watchFor: 'Sharp stomach pain, persistent heartburn, or dark stools.',
     title: 'Compounded Stomach Ulcer & GI Bleeding Risk',
     mechanism: 'Corticosteroids plus NSAIDs synergistically damage gastric mucosa.',
     plain: {
@@ -179,6 +215,9 @@ export const INTERACTION_RULES = [
   {
     pair: ['diphenhydramine', 'gabapentin'],
     severity: 'moderate',
+    shortTag: 'Fall risk',
+    organs: ['Alertness / Balance'],
+    watchFor: 'Heavy drowsiness, confusion, unsteady walking, or dizziness when standing.',
     title: 'Additive Sedation & Fall Risk',
     mechanism: 'Combined CNS depression increases dizziness, confusion, and fall hazard, especially in older adults.',
     plain: {

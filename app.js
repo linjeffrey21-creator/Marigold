@@ -5,7 +5,7 @@ import {
   SAMPLE_CABINETS,
   findDrugByQuery,
   analyzeMedList,
-} from './js/drug-db.js';
+} from './js/drug-db.js?v=13';
 import { fetchOpenFDALabel } from './js/openfda.js';
 import { fetchMedPhoto } from './js/med-images.js?v=5';
 
@@ -17,6 +17,7 @@ const state = {
   openDrawerId: null,
   camStream: null,
   previewTimer: null,
+  lastRemovedMed: null,
 };
 
 // DOM refs
@@ -39,6 +40,9 @@ const statMajor = document.getElementById('statMajor');
 const statMod = document.getElementById('statMod');
 const statFood = document.getElementById('statFood');
 const interactionGraph = document.getElementById('interactionGraph');
+const safetyScorePill = document.getElementById('safetyScorePill');
+const mapInspector = document.getElementById('mapInspector');
+const undoBanner = document.getElementById('undoBanner');
 
 const alertsContainer = document.getElementById('alertsContainer');
 const foodContainer = document.getElementById('foodContainer');
@@ -194,16 +198,17 @@ function renderSmallThumb(medName, sizeClass = 'pair-thumb', swatchClass = 'pair
   return `<div class="${swatchClass}" style="background:${pal.body};color:${pal.text}">${medName.slice(0, 2).toUpperCase()}</div>`;
 }
 
-// Build a photorealistic 3D studio pill bottle with live printed medication label overlay
-function buildBottleHTML(med, idx) {
+// Build a photorealistic 3D studio pill bottle with live printed medication label & severity dot
+function buildBottleHTML(med, idx, worstSeverity = 'clear') {
   const pal = BOTTLE_PALETTES[idx % BOTTLE_PALETTES.length];
-  const labelName = med.name.length > 11 ? med.name.slice(0, 10) + '…' : med.name;
-  const subName = med.ingredient.length > 13 ? med.ingredient.slice(0, 12) + '…' : med.ingredient;
+  const labelName = med.name.length > 10 ? med.name.slice(0, 9) + '…' : med.name;
+  const subName = med.ingredient.length > 12 ? med.ingredient.slice(0, 11) + '…' : med.ingredient;
   return `
     <div class="real-bottle-wrap">
+      <span class="bottle-status-dot ${worstSeverity}" title="Status: ${worstSeverity}"></span>
       <img class="real-bottle-img" src="${pal.img}" alt="${med.name} pill bottle" />
       <div class="real-bottle-label" style="color:${pal.text}">
-        <svg class="bottle-mark" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <svg class="bottle-mark" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
           <path d="M12 2 C15 2 16 6 14 9 L10 9 C8 6 9 2 12 2 Z" />
           <path d="M12 22 C15 22 16 18 14 15 L10 15 C8 18 9 22 12 22 Z" />
           <path d="M2 12 C2 9 6 8 9 10 L9 14 C6 16 2 15 2 12 Z" />
@@ -217,7 +222,14 @@ function buildBottleHTML(med, idx) {
   `;
 }
 
-function renderBottles() {
+function getWorstForMed(med, analysis) {
+  if (analysis.duplicates.some(d => d.drugs.includes(med.name))) return 'major';
+  if (analysis.interactions.some(x => (x.drugA === med.name || x.drugB === med.name) && x.severity === 'major')) return 'major';
+  if (analysis.interactions.some(x => (x.drugA === med.name || x.drugB === med.name) && x.severity === 'moderate')) return 'moderate';
+  return 'clear';
+}
+
+function renderBottles(analysis) {
   bottleShowcase.innerHTML = '';
   if (!state.meds.length) {
     bottleShowcase.innerHTML = `<p style="font-size:0.82rem;opacity:0.85;text-align:center;padding:12px;">Add medications below to see your live pill bottles</p>`;
@@ -225,16 +237,16 @@ function renderBottles() {
   }
 
   const shown = state.meds.slice(0, 3);
-  const tilts = shown.length === 1 ? [0] : shown.length === 2 ? [-8, 8] : [-10, 0, 10];
-  const lifts = shown.length === 3 ? [8, -8, 8] : [0, 0];
+  const tilts = shown.length === 1 ? [0] : shown.length === 2 ? [-7, 7] : [-9, 0, 9];
+  const lifts = shown.length === 3 ? [7, -7, 7] : [0, 0];
 
   shown.forEach((med, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'bottle-btn';
-    btn.title = `Inspect ${med.name} OpenFDA Label`;
+    btn.title = `Click to inspect ${med.name} official OpenFDA label`;
     btn.style.transform = `rotate(${tilts[idx]}deg) translateY(${lifts[idx] || 0}px)`;
-    btn.innerHTML = buildBottleHTML(med, idx);
+    btn.innerHTML = buildBottleHTML(med, idx, getWorstForMed(med, analysis));
     btn.addEventListener('click', () => {
       state.openDrawerId = med.id;
       renderMedList();
@@ -244,34 +256,44 @@ function renderBottles() {
   });
 }
 
-// Live Precision Interaction Map with Real Photo Medallions & Midpoint Conflict Labels
+// Live Precision Interactive Map with Real Photo Medallions, Safety Score & Hover Inspector
 function renderConstellation(analysis) {
-  const W = 620, H = 190, cx = W / 2, cy = H / 2 - 4;
+  const W = 640, H = 206, cx = W / 2, cy = H / 2 - 6;
   const meds = state.meds;
+
+  // Quantitative Cabinet Safety Score (0-100)
+  const score = Math.max(12, 100 - analysis.majorCount * 36 - analysis.modCount * 14);
+  safetyScorePill.className = `score-pill score-${analysis.status}`;
+  safetyScorePill.textContent = analysis.status === 'major'
+    ? `${score} / 100 · High risk`
+    : analysis.status === 'moderate'
+      ? `${score} / 100 · Use caution`
+      : `100 / 100 · Clear`;
+
   if (!meds.length) {
     interactionGraph.innerHTML = `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#667080" font-size="13" font-weight="600">Add medications to visualize their interaction map</text>`;
+    mapInspector.textContent = 'Add 2+ verified medications to map pairwise risks and spacing windows.';
     return;
   }
 
-  // Spread nodes cleanly so photo medallions + labels never crowd
   const pos = meds.map((m, idx) => {
     let x = cx, y = cy;
     if (meds.length === 2) {
-      x = idx === 0 ? cx - 155 : cx + 155;
+      x = idx === 0 ? cx - 165 : cx + 165;
       y = cy;
     } else if (meds.length === 3) {
       const coords = [
         [cx, 44],
-        [cx - 190, 128],
-        [cx + 190, 128],
+        [cx - 200, 134],
+        [cx + 200, 134],
       ];
       [x, y] = coords[idx];
     } else if (meds.length > 3) {
       const ang = -Math.PI / 2 + (idx / meds.length) * Math.PI * 2;
-      x = cx + Math.cos(ang) * 205;
-      y = cy + Math.sin(ang) * 56;
+      x = cx + Math.cos(ang) * 215;
+      y = cy + Math.sin(ang) * 58;
     }
-    return { med: m, idx, x, y, worst: 'clear' };
+    return { med: m, idx, x, y, worst: getWorstForMed(m, analysis) };
   });
 
   const defs = [
@@ -280,7 +302,7 @@ function renderConstellation(analysis) {
      </filter>`,
   ];
   const edges = [];
-  const edgeLabels = [];
+  const edgeMeta = [];
 
   for (let i = 0; i < pos.length; i++) {
     for (let j = i + 1; j < pos.length; j++) {
@@ -292,33 +314,37 @@ function renderConstellation(analysis) {
       const hit = analysis.interactions.find(
         x => (x.drugA === a.med.name && x.drugB === b.med.name) || (x.drugA === b.med.name && x.drugB === a.med.name)
       );
-
-      // Compute visual midpoint along quadratic curve
       const lx = 0.25 * a.x + 0.5 * qx + 0.25 * b.x;
       const ly = 0.25 * a.y + 0.5 * qy + 0.25 * b.y;
+      const eIdx = edgeMeta.length;
 
       if (isDup || hit?.severity === 'major') {
-        a.worst = 'major';
-        b.worst = 'major';
-        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-opacity="0.18" stroke-width="8" stroke-linecap="round" />`);
-        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-width="2.4" stroke-linecap="round" />`);
-        const tag = isDup ? 'Duplicate' : 'Major risk';
-        edgeLabels.push(`
-          <g>
-            <rect x="${lx - 34}" y="${ly - 10}" width="68" height="20" rx="10" fill="#ffffff" stroke="#f0c2ce" stroke-width="1" />
-            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#b31942" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${tag}</text>
+        const label = isDup ? 'Duplicate' : (hit?.shortTag || 'Major risk');
+        const info = isDup
+          ? `<strong>${a.med.name} + ${b.med.name}</strong> · Both contain ${a.med.ingredient}. Stacking doubles your daily dose.`
+          : `<strong>${a.med.name} + ${b.med.name} (${hit.shortTag})</strong> · ${hit.watchFor || hit.summary}`;
+        edgeMeta.push(info);
+        const w = Math.max(70, label.length * 6.4 + 18);
+        edges.push(`
+          <g class="map-edge" data-edge="${eIdx}" style="cursor:pointer">
+            <path d="${dPath}" fill="none" stroke="#c21d46" stroke-opacity="0.16" stroke-width="9" stroke-linecap="round" />
+            <path d="${dPath}" fill="none" stroke="#c21d46" stroke-width="2.4" stroke-linecap="round" />
+            <rect x="${lx - w / 2}" y="${ly - 10.5}" width="${w}" height="21" rx="10.5" fill="#ffffff" stroke="#efb8c6" stroke-width="1.2" />
+            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#b31942" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${label}</text>
           </g>`);
       } else if (hit?.severity === 'moderate') {
-        if (a.worst !== 'major') a.worst = 'moderate';
-        if (b.worst !== 'major') b.worst = 'moderate';
-        edges.push(`<path d="${dPath}" fill="none" stroke="#eab10e" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round" />`);
-        edges.push(`<path d="${dPath}" fill="none" stroke="#d49806" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />`);
-        edgeLabels.push(`
-          <g>
-            <rect x="${lx - 32}" y="${ly - 10}" width="64" height="20" rx="10" fill="#ffffff" stroke="#f2dfb0" stroke-width="1" />
-            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#9a6700" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Caution</text>
+        const label = hit.shortTag || 'Caution';
+        edgeMeta.push(`<strong>${a.med.name} + ${b.med.name} (${label})</strong> · ${hit.action}`);
+        const w = Math.max(66, label.length * 6.4 + 18);
+        edges.push(`
+          <g class="map-edge" data-edge="${eIdx}" style="cursor:pointer">
+            <path d="${dPath}" fill="none" stroke="#eab10e" stroke-opacity="0.16" stroke-width="8" stroke-linecap="round" />
+            <path d="${dPath}" fill="none" stroke="#d49806" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />
+            <rect x="${lx - w / 2}" y="${ly - 10.5}" width="${w}" height="21" rx="10.5" fill="#ffffff" stroke="#f0d99d" stroke-width="1.2" />
+            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#9a6700" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${label}</text>
           </g>`);
       } else {
+        edgeMeta.push(`<strong>${a.med.name} + ${b.med.name}</strong> · No direct pairwise conflict flagged.`);
         edges.push(`<path d="${dPath}" fill="none" stroke="#cfd6e0" stroke-width="1.5" stroke-dasharray="3 4" />`);
       }
     }
@@ -338,17 +364,34 @@ function renderConstellation(analysis) {
          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${pal.text}" font-size="11" font-weight="800">${n.med.name.slice(0, 2).toUpperCase()}</text>`;
 
     const shortName = n.med.name.length > 14 ? n.med.name.slice(0, 13) + '…' : n.med.name;
+    const rawClass = n.med.class.split('(')[0].split('/')[0].trim();
+    const shortClass = rawClass.length > 14 ? rawClass.split(' ')[0] : rawClass;
+    const halo = n.worst === 'major'
+      ? `<circle cx="${n.x}" cy="${n.y}" r="${r + 7}" fill="none" stroke="#c21d46" stroke-opacity="0.22" stroke-width="2" />`
+      : '';
     return `
-      <g class="map-node" data-med-id="${n.med.id}" style="cursor:pointer">
+      <g class="map-node" data-med-id="${n.med.id}" data-med-info="<strong>${n.med.name}</strong> (${n.med.brand}) · ${n.med.class}. Click to open official OpenFDA label." style="cursor:pointer">
+        ${halo}
         <circle cx="${n.x}" cy="${n.y}" r="${r + 2}" fill="#ffffff" stroke="${ring}" stroke-width="2.4" filter="url(#nodeShadow)" />
         ${imgOrSwatch}
-        <rect x="${n.x - 42}" y="${n.y + r + 5}" width="84" height="19" rx="9.5" fill="#ffffff" fill-opacity="0.92" />
-        <text x="${n.x}" y="${n.y + r + 18}" text-anchor="middle" fill="#111317" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
+        <rect x="${n.x - 48}" y="${n.y + r + 5}" width="96" height="28" rx="9" fill="#ffffff" fill-opacity="0.94" />
+        <text x="${n.x}" y="${n.y + r + 16.5}" text-anchor="middle" fill="#111317" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
+        <text x="${n.x}" y="${n.y + r + 28}" text-anchor="middle" fill="#667080" font-size="8.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${shortClass}</text>
       </g>`;
   });
 
-  interactionGraph.innerHTML = `<defs>${defs.join('')}</defs>${edges.join('')}${edgeLabels.join('')}${nodes.join('')}`;
+  interactionGraph.innerHTML = `<defs>${defs.join('')}</defs>${edges.join('')}${nodes.join('')}`;
+  mapInspector.innerHTML = edgeMeta[0] || 'Hover any connection to inspect warning signs, or click a bottle medallion for its FDA label.';
+
+  interactionGraph.querySelectorAll('.map-edge').forEach((g) => {
+    const show = () => {
+      mapInspector.innerHTML = edgeMeta[Number(g.dataset.edge)] || '';
+    };
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('click', show);
+  });
   interactionGraph.querySelectorAll('.map-node').forEach((g) => {
+    g.addEventListener('mouseenter', () => { mapInspector.innerHTML = g.dataset.medInfo; });
     g.addEventListener('click', () => {
       state.openDrawerId = g.dataset.medId;
       renderMedList();
@@ -436,8 +479,24 @@ function renderMedList() {
 
 function renderAudit() {
   const analysis = analyzeMedList(state.meds, state.lang);
-  renderBottles();
+  renderBottles(analysis);
   renderConstellation(analysis);
+
+  // Render Undo Simulation Banner if user tested removing a drug
+  if (state.lastRemovedMed && !state.meds.some(m => m.id === state.lastRemovedMed.id)) {
+    const score = Math.max(12, 100 - analysis.majorCount * 36 - analysis.modCount * 14);
+    undoBanner.classList.remove('hidden');
+    undoBanner.innerHTML = `
+      <span>Simulating cabinet without <strong>${state.lastRemovedMed.name}</strong> · Safety score is now ${score}/100</span>
+      <button id="restoreMedBtn" class="undo-btn" type="button">Restore ${state.lastRemovedMed.name}</button>`;
+    document.getElementById('restoreMedBtn').addEventListener('click', () => {
+      state.meds.push(state.lastRemovedMed);
+      state.lastRemovedMed = null;
+      refreshAll();
+    });
+  } else {
+    undoBanner.classList.add('hidden');
+  }
 
   statMajor.textContent = String(analysis.majorCount);
   statMod.textContent = String(analysis.modCount);
@@ -495,7 +554,9 @@ function renderAudit() {
       <div class="alert-body">
         <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
         <h3>${item.title}</h3>
+        ${Array.isArray(item.organs) && item.organs.length ? `<div class="organ-tags">${item.organs.map(o => `<span class="organ-tag">${o}</span>`).join('')}</div>` : ''}
         <p class="alert-plain">${item.summary}</p>
+        ${item.watchFor ? `<div class="watch-strip"><strong>Watch for:</strong> ${item.watchFor}</div>` : ''}
         <p class="alert-action-text">${item.action}</p>
         <button class="alert-mech-toggle" type="button">Clinical mechanism</button>
         <p class="alert-mech hidden">${item.mechanism}</p>
@@ -511,6 +572,8 @@ function renderAudit() {
       mechToggle.textContent = hidden ? 'Clinical mechanism' : 'Hide mechanism';
     });
     card.querySelector('.btn-fix').addEventListener('click', () => {
+      const removed = state.meds.find(m => m.name === item.drugB);
+      if (removed) state.lastRemovedMed = removed;
       state.meds = state.meds.filter(m => m.name !== item.drugB);
       refreshAll();
     });

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <div class="page-bg">
@@ -120,15 +120,22 @@
         <section id="pane-interactions" class="a-pane active">
           <div class="web-banner">
             <div class="web-banner-head">
-              <h3>Interaction map</h3>
+              <div class="map-title-group">
+                <h3>Interaction map</h3>
+                <span id="safetyScorePill" class="score-pill score-major">28 / 100 · High risk</span>
+              </div>
               <span class="legend-pills">
                 <span><i class="dot dot-red"></i>Major</span>
                 <span><i class="dot dot-gold"></i>Moderate</span>
                 <span><i class="dot dot-blue"></i>Clear</span>
               </span>
             </div>
-            <svg id="interactionGraph" viewBox="0 0 620 190" role="img" aria-label="Medication interaction network graph"></svg>
+            <svg id="interactionGraph" viewBox="0 0 640 206" role="img" aria-label="Interactive medication interaction network map"></svg>
+            <div id="mapInspector" class="map-inspector">Hover any connection to inspect risk details, or click a bottle medallion to open its official FDA label.</div>
           </div>
+
+          <!-- SIMULATION UNDO BAR (APPEARS WHEN TESTING REMOVALS) -->
+          <div id="undoBanner" class="undo-banner hidden" aria-live="polite"></div>
 
           <!-- UNDERSTATED CAREGIVER Q&A BAR -->
           <div class="ai-counselor-card" aria-live="polite">
@@ -221,6 +228,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=11"></script>
+  <script type="module" src="app.js?v=13"></script>
 </body>
 </html>
