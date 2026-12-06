@@ -500,24 +500,159 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ACCESSIBILITY TOOLBAR */
+.a11y-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.a11y-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.a11y-btn:hover { border-color: var(--ink); }
+.a11y-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+.a11y-speak {
+  background: #edf4fb;
+  border-color: #c5dcf0;
+  color: #214e73;
+}
+
+/* GEMINI 3.5 GROUNDED COUNSELOR CARD */
+.ai-counselor-card {
+  background: linear-gradient(135deg, #fffdf6 0%, #f5f9fd 100%);
+  border: 1.5px solid #e6dec5;
+  border-radius: 22px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ai-head h3 { margin: 2px 0 0; font-size: 1rem; font-weight: 800; }
+.ai-question-form {
+  display: flex;
+  gap: 8px;
+}
+.ai-question-form input {
+  flex: 1;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+.ai-question-form input:focus { border-color: var(--ink); }
+.ai-output {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+.ai-output p { margin: 0; }
+.ai-output ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ai-answer-box {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #eef6fc;
+  border-left: 3px solid var(--slate-top);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* KEYBOARD FOCUS & ACCESSIBILITY MODES */
+:focus-visible {
+  outline: 3px solid #111317;
+  outline-offset: 2px;
+}
+body.a11y-large {
+  font-size: 118%;
+}
+body.a11y-large .alert-plain,
+body.a11y-large .pane-intro,
+body.a11y-large .ai-output {
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+body.a11y-large .a-tab,
+body.a11y-large .btn-fix,
+body.a11y-large .a11y-btn {
+  min-height: 44px;
+  font-size: 0.88rem;
+}
+body.a11y-contrast {
+  background: #ffffff;
+}
+body.a11y-contrast .content-sheet,
+body.a11y-contrast .alert-card,
+body.a11y-contrast .med-item,
+body.a11y-contrast .slot-card,
+body.a11y-contrast .web-banner,
+body.a11y-contrast .ai-counselor-card,
+body.a11y-contrast .stage-sheet {
+  border: 2.5px solid #000000 !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+body.a11y-contrast .muted,
+body.a11y-contrast .mini-label,
+body.a11y-contrast .med-meta,
+body.a11y-contrast .pane-intro,
+body.a11y-contrast .sheet-sub {
+  color: #111111 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 .analysis-tabs {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 .a-tab {
-  height: 38px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--surface-soft);
   color: var(--muted);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 .a-tab.active {

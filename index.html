@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="page-bg">
@@ -109,13 +109,19 @@
 
       <!-- RIGHT: CLEAN WHITE ROUNDED WORKSPACE SHEET -->
       <main class="content-sheet">
-        <!-- Pill Navigation Bar -->
+        <!-- Pill Navigation Bar + Accessibility Controls -->
         <div class="content-nav">
           <div class="analysis-tabs" role="tablist">
-            <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Fixes</button>
-            <button class="a-tab" data-tab="cabinet" type="button">FDA Labels (<span id="tabMedCount">3</span>)</button>
-            <button class="a-tab" data-tab="schedule" type="button">Daily Schedule</button>
-            <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist Note</button>
+            <button class="a-tab active" data-tab="interactions" type="button" role="tab" aria-selected="true">Interactions &amp; Fixes</button>
+            <button class="a-tab" data-tab="cabinet" type="button" role="tab" aria-selected="false">FDA Labels (<span id="tabMedCount">3</span>)</button>
+            <button class="a-tab" data-tab="schedule" type="button" role="tab" aria-selected="false">Daily Schedule</button>
+            <button class="a-tab" data-tab="pharmacist" type="button" role="tab" aria-selected="false">Pharmacist Note</button>
+          </div>
+
+          <div class="a11y-bar" role="group" aria-label="Accessibility controls">
+            <button id="a11yTextBtn" class="a11y-btn" type="button" aria-pressed="false" title="Toggle large senior-friendly text">A+</button>
+            <button id="a11yContrastBtn" class="a11y-btn" type="button" aria-pressed="false" title="Toggle high-contrast mode">Contrast</button>
+            <button id="readAloudBtn" class="a11y-btn a11y-speak" type="button" aria-pressed="false" title="Read safety summary aloud">Listen</button>
           </div>
         </div>
 
@@ -134,6 +140,22 @@
               </span>
             </div>
             <svg id="interactionGraph" viewBox="0 0 560 170" role="img" aria-label="Medication interaction network graph"></svg>
+          </div>
+
+          <!-- GEMINI 3.5 GROUNDED CAREGIVER COUNSELOR -->
+          <div class="ai-counselor-card" aria-live="polite">
+            <div class="ai-head">
+              <div>
+                <span class="mini-label">Gemini 3.5 Flash-Lite · Grounded in OpenFDA + Verified Rules</span>
+                <h3>Plain-Language Caregiver Counselor</h3>
+              </div>
+              <button id="askGeminiBtn" class="cta-marigold cta-sm" type="button">Explain Cabinet</button>
+            </div>
+            <form id="geminiQuestionForm" class="ai-question-form">
+              <input id="geminiQuestionInput" type="text" placeholder="Ask about this cabinet (e.g. 'What pain reliever is safer with Warfarin?')" aria-label="Ask a caregiver question" />
+              <button class="btn-fix" type="submit">Ask</button>
+            </form>
+            <div id="geminiOutput" class="ai-output hidden"></div>
           </div>
 
           <div id="alertsContainer" class="alerts-stack"></div>
@@ -217,6 +239,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

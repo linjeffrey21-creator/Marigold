@@ -47,6 +47,15 @@ const pharmacistOutput = document.getElementById('pharmacistOutput');
 const copyCardBtn = document.getElementById('copyCardBtn');
 const printBtn = document.getElementById('printBtn');
 
+// Accessibility & Gemini 3.5 Counselor refs
+const a11yTextBtn = document.getElementById('a11yTextBtn');
+const a11yContrastBtn = document.getElementById('a11yContrastBtn');
+const readAloudBtn = document.getElementById('readAloudBtn');
+const askGeminiBtn = document.getElementById('askGeminiBtn');
+const geminiQuestionForm = document.getElementById('geminiQuestionForm');
+const geminiQuestionInput = document.getElementById('geminiQuestionInput');
+const geminiOutput = document.getElementById('geminiOutput');
+
 // Scanner Modal refs
 const openScanBtn = document.getElementById('openScanBtn');
 const scanModal = document.getElementById('scanModal');
@@ -64,7 +73,11 @@ const BOTTLE_PALETTES = [
 ];
 
 function switchTab(tabName) {
-  document.querySelectorAll('.a-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.a-tab').forEach(b => {
+    const active = b.dataset.tab === tabName;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
   document.querySelectorAll('.a-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tabName}`));
 }
 
@@ -691,17 +704,149 @@ startCamBtn.addEventListener('click', async () => {
   }
 });
 
+// Accessibility Controls: Large Text, High Contrast, & Multilingual Read Aloud
+a11yTextBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('a11y-large');
+  a11yTextBtn.setAttribute('aria-pressed', String(on));
+});
+
+a11yContrastBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('a11y-contrast');
+  a11yContrastBtn.setAttribute('aria-pressed', String(on));
+});
+
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    readAloudBtn.setAttribute('aria-pressed', 'false');
+    readAloudBtn.textContent = 'Listen';
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = state.lang === 'es' ? 'es-ES' : state.lang === 'zh' ? 'zh-CN' : 'en-US';
+  utter.rate = 0.95;
+  utter.onend = () => {
+    readAloudBtn.setAttribute('aria-pressed', 'false');
+    readAloudBtn.textContent = 'Listen';
+  };
+  readAloudBtn.setAttribute('aria-pressed', 'true');
+  readAloudBtn.textContent = 'Stop';
+  window.speechSynthesis.speak(utter);
+}
+
+readAloudBtn.addEventListener('click', () => {
+  const analysis = analyzeMedList(state.meds, state.lang);
+  const parts = [
+    `Marigold safety check. ${verdictTitle.textContent}.`,
+    ...analysis.interactions.map(i => `${i.drugA} and ${i.drugB}: ${i.title}. ${i.summary} ${i.action}`),
+  ];
+  speakText(parts.join(' '));
+});
+
+// Live Grounded Gemini 3.5 Flash-Lite Caregiver Counselor
+async function runGeminiCounselor(question = '') {
+  if (!state.meds.length) {
+    geminiOutput.classList.remove('hidden');
+    geminiOutput.innerHTML = `<p>Add at least one verified medication to your cabinet first.</p>`;
+    return;
+  }
+  geminiOutput.classList.remove('hidden');
+  geminiOutput.innerHTML = `<p><strong>Gemini 3.5 Flash-Lite</strong> is reviewing your verified cabinet and OpenFDA labels...</p>`;
+  askGeminiBtn.disabled = true;
+
+  const analysis = analyzeMedList(state.meds, state.lang);
+  const fdaExcerpts = state.meds
+    .map(m => {
+      const f = state.fdaLabels.get(m.id);
+      if (!f || f === 'loading' || f === 'none') return null;
+      return { drug: m.name, boxedWarning: f.boxedWarning?.slice(0, 260) || '', interactions: f.interactionsText?.slice(0, 260) || '' };
+    })
+    .filter(Boolean);
+
+  try {
+    const res = await fetch('/api/explain-meds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        drugs: state.meds,
+        analysis,
+        fdaExcerpts,
+        question,
+        language: state.lang,
+      }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    geminiOutput.innerHTML = `
+      ${data.answer ? `<div class="ai-answer-box">${data.answer}</div>` : ''}
+      <p><strong>Summary:</strong> ${data.summary || ''}</p>
+      ${Array.isArray(data.actionPlan) && data.actionPlan.length ? `<div><strong>Safe next steps:</strong><ul>${data.actionPlan.map(s => `<li>${s}</li>`).join('')}</ul></div>` : ''}
+      ${Array.isArray(data.pharmacistQuestions) && data.pharmacistQuestions.length ? `<div><strong>Ask your pharmacist:</strong><ul>${data.pharmacistQuestions.map(q => `<li>${q}</li>`).join('')}</ul></div>` : ''}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px">
+        <span class="mini-label">Powered by ${data.model || 'gemini-3.5-flash-lite'} · Grounded only in verified data</span>
+        <button id="speakAiBtn" class="a11y-btn a11y-speak" type="button" style="height:28px;font-size:0.7rem">Read Aloud</button>
+      </div>`;
+
+    document.getElementById('speakAiBtn')?.addEventListener('click', () => {
+      speakText(`${data.answer || ''} ${data.summary || ''} ${(data.actionPlan || []).join('. ')}`);
+    });
+  } catch (err) {
+    geminiOutput.innerHTML = `<p>Gemini 3.5 counselor is currently offline (${err.message}). All deterministic safety rules and live OpenFDA labels remain active above.</p>`;
+  } finally {
+    askGeminiBtn.disabled = false;
+  }
+}
+
+askGeminiBtn.addEventListener('click', () => runGeminiCounselor(''));
+geminiQuestionForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = geminiQuestionInput.value.trim();
+  runGeminiCounselor(q);
+});
+
 labelFileInput.addEventListener('change', (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const guess = findDrugByQuery(file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' '));
-  if (guess) {
-    addDrugByText(guess.name);
-    scanResultBox.textContent = `Detected "${guess.name}" from label photo and added to your Medicine Cabinet.`;
-  } else {
-    scanResultBox.textContent = `Loaded "${file.name}". Confirm the medication name using the quick buttons below or search bar.`;
-  }
+  scanResultBox.textContent = 'Reading bottle label with Gemini 3.5 Flash-Lite...';
   scanResultBox.classList.remove('hidden');
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const dataUrl = String(reader.result || '');
+    const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+    try {
+      const resp = await fetch('/api/scan-label', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: base64, mimeType: file.type || 'image/jpeg' }),
+      });
+      if (resp.ok) {
+        const parsed = await resp.json();
+        if (parsed.drugName) {
+          const matched = findDrugByQuery(parsed.drugName);
+          if (matched) {
+            addDrugByText(matched.name);
+            scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}"${parsed.strength ? ` (${parsed.strength})` : ''} — matched verified database & added ${matched.name}!`;
+            return;
+          }
+          scanResultBox.textContent = `Gemini 3.5 read "${parsed.drugName}", which is not in Marigold's verified database yet. We did not add it to avoid guessing.`;
+          return;
+        }
+      }
+    } catch {
+      // Fallback to filename check below
+    }
+    const guess = findDrugByQuery(file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' '));
+    if (guess) {
+      addDrugByText(guess.name);
+      scanResultBox.textContent = `Matched verified drug "${guess.name}" and added to your Medicine Cabinet.`;
+    } else {
+      scanResultBox.textContent = `Could not match "${file.name}" to a verified medication. Tap a verified bottle below.`;
+    }
+  };
+  reader.readAsDataURL(file);
 });
 
 document.querySelectorAll('.chip-btn').forEach((btn) => {
