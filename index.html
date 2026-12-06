@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedCheck — Live FDA Medication Interaction &amp; Family Safety Guardian</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b6e69'/><path d='M16 8v16M8 16h16' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CLINICAL EDITORIAL TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="wordmark">MedCheck</span>
+        <span class="sep"></span>
+        <span class="subtitle">Live OpenFDA drug-interaction &amp; family dosing guardian</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Explanation language">
+          <button class="lang-btn active" data-lang="en" type="button">English</button>
+          <button class="lang-btn" data-lang="es" type="button">Español</button>
+          <button class="lang-btn" data-lang="zh" type="button">中文</button>
+        </div>
+        <button id="openScanBtn" class="btn btn-primary" type="button">Scan Bottle</button>
+        <button id="printBtn" class="btn btn-ghost" type="button">Print Schedule</button>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN CLINICAL WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT COLUMN: MEDICINE CABINET -->
+      <section class="cabinet-col">
+        <div class="card">
+          <div class="card-head">
+            <span class="eyebrow">Add Prescription or OTC Medication</span>
+            <span id="medCountPill" class="count-pill">0 active</span>
+          </div>
+
+          <form id="addDrugForm" class="add-form" autocomplete="off">
+            <input id="drugInput" list="drugOptions" type="text" placeholder="Type any drug (e.g. Warfarin, Ibuprofen, Tylenol)..." />
+            <datalist id="drugOptions"></datalist>
+            <button id="addDrugBtn" class="btn btn-primary" type="submit">Add</button>
+          </form>
+
+          <div class="scenario-wrap">
+            <span class="eyebrow">Quick Clinical Test Cabinets</span>
+            <div id="scenarioList" class="scenario-list"></div>
+          </div>
+        </div>
+
+        <div class="card cabinet-list-card">
+          <div class="card-head">
+            <span class="eyebrow">Active Medicine Cabinet</span>
+            <button id="clearAllBtn" class="link-btn" type="button">Clear all</button>
+          </div>
+          <div id="activeMedList" class="med-list"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: LIVE SAFETY AUDIT & SCHEDULE -->
+      <section class="audit-col">
+        <!-- CLINICAL VERDICT BANNER -->
+        <div id="verdictBanner" class="verdict-banner clear">
+          <div class="verdict-left">
+            <span id="verdictTag" class="verdict-tag">READY</span>
+            <div>
+              <h1 id="verdictTitle">Add 2 or more medications to run a live FDA safety check</h1>
+              <p id="verdictSub">Cross-checks pairwise drug interactions, hidden duplicate ingredients, food/alcohol traps, and official U.S. FDA drug labels.</p>
+            </div>
+          </div>
+          <div class="verdict-stats">
+            <div class="v-stat"><strong id="statMajor">0</strong><span>Major</span></div>
+            <div class="v-stat"><strong id="statMod">0</strong><span>Moderate</span></div>
+            <div class="v-stat"><strong id="statFood">0</strong><span>Food/Timing</span></div>
+          </div>
+        </div>
+
+        <!-- 3-TAB ANALYSIS NAV -->
+        <div class="analysis-tabs" role="tablist">
+          <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Alerts</button>
+          <button class="a-tab" data-tab="schedule" type="button">Smart Daily Schedule</button>
+          <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist &amp; Family Card</button>
+        </div>
+
+        <!-- TAB 1: INTERACTIONS, DUPLICATES & FOOD ALERTS -->
+        <div id="pane-interactions" class="a-pane active">
+          <div id="alertsContainer" class="alerts-stack"></div>
+          <div id="foodContainer" class="food-stack"></div>
+        </div>
+
+        <!-- TAB 2: SMART CONFLICT-FREE DAILY SCHEDULE -->
+        <div id="pane-schedule" class="a-pane">
+          <div class="schedule-intro">
+            <p class="note-text">MedCheck automatically spaces conflicting medications (such as thyroid hormones and calcium/antacids) across four daily windows so doses do not block each other.</p>
+          </div>
+          <div id="scheduleGrid" class="schedule-grid"></div>
+        </div>
+
+        <!-- TAB 3: PHARMACIST QUESTIONS & MULTILINGUAL FAMILY CARD -->
+        <div id="pane-pharmacist" class="a-pane">
+          <div class="card">
+            <div class="card-head">
+              <span class="eyebrow">Caregiver Summary &amp; Questions for Your Pharmacist</span>
+              <button id="copyCardBtn" class="btn btn-primary btn-sm" type="button">Copy Card</button>
+            </div>
+            <textarea id="pharmacistOutput" rows="11" readonly></textarea>
+          </div>
+
+          <div class="disclaimer-box">
+            <span class="eyebrow">Safety Guardrails &amp; Known Limitations</span>
+            <p class="note-text">
+              MedCheck is an educational medication-literacy tool backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney/liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LIVE CAMERA / BOTTLE PHOTO SCANNER MODAL -->
+  <div id="scanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Bottle Label Scanner</span>
+          <h2 id="scanModalTitle">Scan or Upload a Medication Label</h2>
+        </div>
+        <button id="closeScanBtn" class="close-btn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          <p>Point your camera at a prescription bottle or upload a label photo.</p>
+          <div class="camera-actions">
+            <button id="startCamBtn" class="btn btn-primary" type="button">Start Live Camera</button>
+            <label class="btn btn-ghost upload-label">
+              Upload Label Photo
+              <input id="labelFileInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="scanResultBox" class="scan-result hidden"></div>
+
+      <div class="quick-detect">
+        <span class="eyebrow">Or Simulate Scanning Common Bottles</span>
+        <div class="chip-row">
+          <button class="chip-btn" data-scan-drug="warfarin" type="button">+ Warfarin 5mg</button>
+          <button class="chip-btn" data-scan-drug="ibuprofen" type="button">+ Advil (Ibuprofen 200mg)</button>
+          <button class="chip-btn" data-scan-drug="nyquil" type="button">+ NyQuil Cold &amp; Flu</button>
+          <button class="chip-btn" data-scan-drug="acetaminophen" type="button">+ Tylenol (Acetaminophen)</button>
+          <button class="chip-btn" data-scan-drug="levothyroxine" type="button">+ Levothyroxine 50mcg</button>
+          <button class="chip-btn" data-scan-drug="calcium" type="button">+ Calcium 600mg</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
