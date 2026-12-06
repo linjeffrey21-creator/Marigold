@@ -6,7 +6,7 @@ import {
   findDrugByQuery,
   analyzeMedList,
 } from './js/drug-db.js?v=18';
-import { fetchOpenFDALabel } from './js/openfda.js';
+import { fetchOpenFDALabel, searchOpenFDADrug, crossCheckFDALabels } from './js/openfda.js?v=19';
 import { fetchMedPhoto } from './js/med-images.js?v=5';
 
 const state = {
@@ -326,6 +326,7 @@ function searchVerifiedCatalog(q) {
 
 let ddMatches = [];
 let ddActiveIndex = -1;
+let fdaSearchTimer = null;
 
 function closeSearchDropdown() {
   searchPreview.classList.add('hidden');
@@ -333,38 +334,21 @@ function closeSearchDropdown() {
   ddActiveIndex = -1;
 }
 
-function renderSearchDropdown(rawQuery) {
-  const q = rawQuery.trim();
-  clearSearchBtn.classList.toggle('hidden', !q);
-  if (!q) {
-    closeSearchDropdown();
-    return;
-  }
-  ddMatches = searchVerifiedCatalog(q);
+function renderDropdownItems(list) {
+  ddMatches = list;
   ddActiveIndex = ddMatches.length ? 0 : -1;
-  searchPreview.classList.remove('hidden');
-  drugInput.setAttribute('aria-expanded', 'true');
-
-  if (!ddMatches.length) {
-    searchPreview.innerHTML = `
-      <div class="dd-empty">
-        <strong>No verified match for "${q}"</strong>
-        Marigold only checks medications in its verified clinical database to avoid guessing.
-      </div>`;
-    return;
-  }
-
   searchPreview.innerHTML = ddMatches.map((med, i) => {
     const inCab = state.meds.some(m => m.id === med.id);
     const cachedPhoto = state.medPhotos.get(med.id);
     const visual = cachedPhoto && cachedPhoto !== 'loading' && cachedPhoto !== 'none'
       ? `<img class="dd-thumb" src="${cachedPhoto.url}" alt="${med.name}" referrerpolicy="no-referrer" />`
       : `<div class="dd-swatch" data-dd-swatch="${med.id}">${med.name.slice(0, 2).toUpperCase()}</div>`;
+    const tierBadge = med.tier === 'openfda' ? `<span class="fda-live-chip">FDA Live</span>` : '';
     return `
       <button class="dd-item${i === ddActiveIndex ? ' active' : ''}" type="button" role="option" data-dd-idx="${i}">
         ${visual}
         <div class="dd-info">
-          <strong>${med.name}</strong>
+          <strong>${med.name} ${tierBadge}</strong>
           <span>${med.brand.split(',')[0]} · ${med.class.split('(')[0].trim()}</span>
         </div>
         <span class="dd-action${inCab ? ' added' : ''}">${inCab ? 'Added ✓' : '+ Add'}</span>
@@ -375,7 +359,7 @@ function renderSearchDropdown(rawQuery) {
     btn.addEventListener('click', () => {
       const med = ddMatches[Number(btn.dataset.ddIdx)];
       if (med) {
-        addDrugByText(med.name);
+        addVerifiedDrugObj(med);
         drugInput.value = '';
         clearSearchBtn.classList.add('hidden');
         closeSearchDropdown();
@@ -383,7 +367,6 @@ function renderSearchDropdown(rawQuery) {
     });
   });
 
-  // Load real medication photos cleanly into visible dropdown rows
   ddMatches.forEach(async (med) => {
     const existing = state.medPhotos.get(med.id);
     if (existing && existing !== 'loading') return;
@@ -404,20 +387,70 @@ function renderSearchDropdown(rawQuery) {
   });
 }
 
-function addDrugByText(rawText) {
-  const q = rawText.trim();
-  if (!q) return false;
-  const matched = findDrugByQuery(q);
-  if (!matched) {
-    renderSearchDropdown(q);
-    return false;
+function renderSearchDropdown(rawQuery) {
+  clearTimeout(fdaSearchTimer);
+  const q = rawQuery.trim();
+  clearSearchBtn.classList.toggle('hidden', !q);
+  if (!q) {
+    closeSearchDropdown();
+    return;
   }
-  if (!state.meds.some(m => m.id === matched.id)) {
-    state.meds.push(matched);
+
+  const localHits = searchVerifiedCatalog(q);
+  searchPreview.classList.remove('hidden');
+  drugInput.setAttribute('aria-expanded', 'true');
+
+  if (localHits.length) {
+    renderDropdownItems(localHits);
+    return;
+  }
+
+  // Tier 2: Live U.S. FDA OpenFDA Universal Lookup (20,000+ FDA-approved drugs)
+  ddMatches = [];
+  ddActiveIndex = -1;
+  if (q.length < 3) {
+    searchPreview.innerHTML = `<div class="dd-empty">Keep typing to search the live U.S. FDA OpenFDA database...</div>`;
+    return;
+  }
+
+  searchPreview.innerHTML = `<div class="dd-empty"><strong>Checking U.S. FDA OpenFDA database for "${q}"...</strong>Verifying official FDA drug label.</div>`;
+  fdaSearchTimer = setTimeout(async () => {
+    const fdaDrug = await searchOpenFDADrug(q);
+    if (drugInput.value.trim().toLowerCase() !== q.toLowerCase()) return;
+    if (fdaDrug) {
+      renderDropdownItems([fdaDrug]);
+    } else {
+      searchPreview.innerHTML = `
+        <div class="dd-empty">
+          <strong>No U.S. FDA or verified match for "${q}"</strong>
+          Marigold only checks real FDA-verified medications to avoid guessing.
+        </div>`;
+    }
+  }, 260);
+}
+
+function addVerifiedDrugObj(med) {
+  if (!med) return false;
+  if (med.fdaLabel && !state.fdaLabels.has(med.id)) {
+    state.fdaLabels.set(med.id, med.fdaLabel);
+  }
+  if (!state.meds.some(m => m.id === med.id)) {
+    state.meds.push(med);
     refreshAll();
   }
   closeSearchDropdown();
   return true;
+}
+
+function addDrugByText(rawText) {
+  const q = rawText.trim();
+  if (!q) return false;
+  const matched = findDrugByQuery(q);
+  if (matched) return addVerifiedDrugObj(matched);
+  const ddHit = ddMatches.find(m => m.name.toLowerCase() === q.toLowerCase() || m.ingredient === q.toLowerCase());
+  if (ddHit) return addVerifiedDrugObj(ddHit);
+  renderSearchDropdown(q);
+  return false;
 }
 
 async function ensureFDALabels() {
@@ -751,11 +784,25 @@ function renderMedList() {
   });
 }
 
+function runFullAnalysis() {
+  const base = analyzeMedList(state.meds, state.lang);
+  const fdaHits = crossCheckFDALabels(state.meds, state.fdaLabels, base.interactions);
+  if (!fdaHits.length) return base;
+
+  const interactions = [...base.interactions, ...fdaHits].sort(
+    (a, b) => (a.severity === 'major' ? -1 : 1) - (b.severity === 'major' ? -1 : 1)
+  );
+  const majorCount = interactions.filter(x => x.severity === 'major').length + base.duplicates.length;
+  const modCount = interactions.filter(x => x.severity === 'moderate').length;
+  const status = majorCount > 0 ? 'major' : (modCount > 0 ? 'moderate' : 'clear');
+  return { ...base, interactions, majorCount, modCount, status };
+}
+
 function renderAudit() {
   const t = I18N[state.lang] || I18N.en;
   applyLanguageUI();
   renderQuickShelf();
-  const analysis = analyzeMedList(state.meds, state.lang);
+  const analysis = runFullAnalysis();
   renderBottles(analysis);
   renderConstellation(analysis);
 
@@ -1021,8 +1068,12 @@ function refreshAll() {
 // Event Wiring
 addDrugForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const pick = ddActiveIndex >= 0 && ddMatches[ddActiveIndex] ? ddMatches[ddActiveIndex].name : drugInput.value;
-  if (addDrugByText(pick)) {
+  const activeMed = ddActiveIndex >= 0 && ddMatches[ddActiveIndex] ? ddMatches[ddActiveIndex] : null;
+  if (activeMed) {
+    addVerifiedDrugObj(activeMed);
+    drugInput.value = '';
+    clearSearchBtn.classList.add('hidden');
+  } else if (addDrugByText(drugInput.value)) {
     drugInput.value = '';
     clearSearchBtn.classList.add('hidden');
   }

@@ -528,6 +528,17 @@ html, body {
 .dd-item:hover .dd-action,
 .dd-item.active .dd-action { color: var(--ink); }
 .dd-action.added { color: var(--sage); }
+.fda-live-chip {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 0.62rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
 
 .dd-empty {
   padding: 12px 14px;
