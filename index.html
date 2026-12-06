@@ -3,138 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marigold — Family Medication Safety &amp; Interaction Atlas</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23c97b18'/><circle cx='16' cy='16' r='4.2' fill='%23fff8ec'/><circle cx='16' cy='7.5' r='3.1' fill='%23fff8ec'/><circle cx='16' cy='24.5' r='3.1' fill='%23fff8ec'/><circle cx='7.5' cy='16' r='3.1' fill='%23fff8ec'/><circle cx='24.5' cy='16' r='3.1' fill='%23fff8ec'/></svg>" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Marigold — Family Medication Safety</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%23f7be16'/><circle cx='16' cy='7' r='2.5' fill='%23111317'/><circle cx='16' cy='25' r='2.5' fill='%23111317'/><circle cx='7' cy='16' r='2.5' fill='%23111317'/><circle cx='25' cy='16' r='2.5' fill='%23111317'/><circle cx='9.6' cy='9.6' r='2.3' fill='%23111317'/><circle cx='22.4' cy='9.6' r='2.3' fill='%23111317'/><circle cx='9.6' cy='22.4' r='2.3' fill='%23111317'/><circle cx='22.4' cy='22.4' r='2.3' fill='%23111317'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- WARM EDITORIAL APOTHECARY TOPBAR -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <circle cx="12" cy="12" r="2.8" />
-            <circle cx="12" cy="5.2" r="2.2" />
-            <circle cx="12" cy="18.8" r="2.2" />
-            <circle cx="5.2" cy="12" r="2.2" />
-            <circle cx="18.8" cy="12" r="2.2" />
-            <circle cx="7.2" cy="7.2" r="1.9" opacity="0.78" />
-            <circle cx="16.8" cy="7.2" r="1.9" opacity="0.78" />
-            <circle cx="7.2" cy="16.8" r="1.9" opacity="0.78" />
-            <circle cx="16.8" cy="16.8" r="1.9" opacity="0.78" />
-          </svg>
-        </div>
-        <span class="wordmark">Marigold</span>
-        <span class="sep"></span>
-        <span class="subtitle">Kitchen-table medication safety, backed by live U.S. FDA labels</span>
-      </div>
+  <div class="page-bg">
+    <div class="app-frame">
+      <!-- LEFT: BOLD COLOR-BLOCK BOTTLE STAGE (SHIFTS CRIMSON / MARIGOLD / SLATE BLUE) -->
+      <aside id="stagePanel" class="stage-panel theme-major">
+        <!-- Subtle botanical leaf watermark SVG -->
+        <svg class="stage-leaves" viewBox="0 0 440 620" aria-hidden="true">
+          <path d="M-30 170 C50 110, 120 140, 130 230 C60 250, -10 230, -30 170 Z" fill="currentColor" opacity="0.09" />
+          <path d="M460 110 C370 120, 320 180, 340 270 C410 250, 460 200, 460 110 Z" fill="currentColor" opacity="0.09" />
+          <path d="M30 430 C110 380, 180 410, 180 500 C110 515, 45 490, 30 430 Z" fill="currentColor" opacity="0.08" />
+          <path d="M420 420 C340 390, 285 440, 295 520 C365 515, 415 480, 420 420 Z" fill="currentColor" opacity="0.08" />
+        </svg>
 
-      <div class="topbar-actions">
-        <div class="lang-switch" role="group" aria-label="Explanation language">
-          <button class="lang-btn active" data-lang="en" type="button">English</button>
-          <button class="lang-btn" data-lang="es" type="button">Español</button>
-          <button class="lang-btn" data-lang="zh" type="button">中文</button>
-        </div>
-        <button id="openScanBtn" class="btn btn-primary" type="button">Scan Bottle</button>
-        <button id="printBtn" class="btn btn-ghost" type="button">Print Fridge Card</button>
-      </div>
-    </header>
-
-    <!-- MAIN 2-COLUMN WORKSPACE -->
-    <main class="workspace">
-      <!-- LEFT COLUMN: FAMILY MEDICINE CABINET -->
-      <section class="cabinet-col">
-        <div class="card">
-          <div class="card-head">
-            <span class="eyebrow">Add Prescription or OTC</span>
-            <span id="medCountPill" class="count-pill">0 active</span>
+        <!-- Stage Top Header -->
+        <div class="stage-top">
+          <div class="brand">
+            <svg class="petal-ring" viewBox="0 0 36 36" width="32" height="32" fill="currentColor" aria-hidden="true">
+              <ellipse cx="18" cy="5.5" rx="2.4" ry="4.1" />
+              <ellipse cx="18" cy="30.5" rx="2.4" ry="4.1" />
+              <ellipse cx="5.5" cy="18" rx="4.1" ry="2.4" />
+              <ellipse cx="30.5" cy="18" rx="4.1" ry="2.4" />
+              <ellipse cx="9.2" cy="9.2" rx="2.4" ry="4.1" transform="rotate(-45 9.2 9.2)" />
+              <ellipse cx="26.8" cy="26.8" rx="2.4" ry="4.1" transform="rotate(-45 26.8 26.8)" />
+              <ellipse cx="26.8" cy="9.2" rx="2.4" ry="4.1" transform="rotate(45 26.8 9.2)" />
+              <ellipse cx="9.2" cy="26.8" rx="2.4" ry="4.1" transform="rotate(45 9.2 26.8)" />
+            </svg>
+            <span class="wordmark">marigold</span>
           </div>
 
-          <form id="addDrugForm" class="add-form" autocomplete="off">
-            <input id="drugInput" list="drugOptions" type="text" placeholder="Type any drug (e.g. Warfarin, Advil)..." />
+          <div class="stage-icons">
+            <div class="lang-pills" role="group" aria-label="Explanation language">
+              <button class="lang-btn active" data-lang="en" type="button">EN</button>
+              <button class="lang-btn" data-lang="es" type="button">ES</button>
+              <button class="lang-btn" data-lang="zh" type="button">中文</button>
+            </div>
+            <button id="printBtn" class="icon-circle" type="button" title="Print Fridge Card" aria-label="Print Fridge Card">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage Headline -->
+        <div class="stage-hero-copy">
+          <span id="verdictTag" class="stage-badge">MAJOR INTERACTION ALERT</span>
+          <h1 id="verdictTitle">2 major conflicts found</h1>
+          <p id="verdictSub">Verified live against U.S. FDA labels. Tap any bottle to inspect its label or test removing an OTC conflict.</p>
+        </div>
+
+        <!-- Live 3D Pill Bottle Showcase + Right Vertical Stat Orbs -->
+        <div class="bottle-arena-wrap">
+          <div id="bottleShowcase" class="bottle-showcase" aria-label="Active medication bottles"></div>
+          <div class="stat-orbs" aria-label="Safety counts">
+            <div class="stat-orb active-orb" title="Major Conflicts">
+              <strong id="statMajor">0</strong>
+              <span>Maj</span>
+            </div>
+            <div class="stat-orb" title="Moderate Cautions">
+              <strong id="statMod">0</strong>
+              <span>Mod</span>
+            </div>
+            <div class="stat-orb" title="Food & Timing Notes">
+              <strong id="statFood">0</strong>
+              <span>Food</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlapping Crisp White Bottom Sheet (Cabinet Controls & Quick Presets) -->
+        <div class="stage-sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Medicine Cabinet</h2>
+              <span id="medCountPill" class="sheet-sub">3 active bottles</span>
+            </div>
+            <button id="clearAllBtn" class="text-clear-btn" type="button">Clear all</button>
+          </div>
+
+          <form id="addDrugForm" class="add-pill-form" autocomplete="off">
+            <input id="drugInput" list="drugOptions" type="text" placeholder="Add drug (Warfarin, Advil, Tylenol)..." />
             <datalist id="drugOptions"></datalist>
-            <button id="addDrugBtn" class="btn btn-primary" type="submit">Add</button>
+            <button id="addDrugBtn" class="circle-add-btn" type="submit" aria-label="Add medication">+</button>
           </form>
 
-          <div class="scenario-wrap">
-            <span class="eyebrow">Try a Real Family Cabinet</span>
-            <div id="scenarioList" class="scenario-list"></div>
+          <div id="searchPreview" class="search-preview hidden" aria-live="polite"></div>
+
+          <div class="preset-strip">
+            <span class="mini-label">Try a real family cabinet</span>
+            <div id="scenarioList" class="scenario-chips"></div>
+          </div>
+
+          <button id="openScanBtn" class="cta-marigold" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Scan Bottle Label</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT: CLEAN WHITE ROUNDED WORKSPACE SHEET -->
+      <main class="content-sheet">
+        <!-- Pill Navigation Bar -->
+        <div class="content-nav">
+          <div class="analysis-tabs" role="tablist">
+            <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Fixes</button>
+            <button class="a-tab" data-tab="cabinet" type="button">FDA Labels (<span id="tabMedCount">3</span>)</button>
+            <button class="a-tab" data-tab="schedule" type="button">Daily Schedule</button>
+            <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist Note</button>
           </div>
         </div>
 
-        <div class="card cabinet-list-card">
-          <div class="card-head">
-            <span class="eyebrow">Active Medicine Cabinet</span>
-            <button id="clearAllBtn" class="link-btn" type="button">Clear all</button>
-          </div>
-          <div id="activeMedList" class="med-list"></div>
-        </div>
-      </section>
-
-      <!-- RIGHT COLUMN: CONSTELLATION MAP + LIVE SAFETY AUDIT -->
-      <section class="audit-col">
-        <!-- VERDICT + LIVE INTERACTION CONSTELLATION CARD -->
-        <div class="hero-grid">
-          <div id="verdictBanner" class="verdict-banner clear">
-            <span id="verdictTag" class="verdict-tag">READY</span>
-            <h1 id="verdictTitle">Add medications to map hidden interactions</h1>
-            <p id="verdictSub">Marigold checks every active ingredient pair against clinical rules and live U.S. FDA drug labels.</p>
-            <div class="verdict-stats">
-              <div class="v-stat"><strong id="statMajor">0</strong><span>Major</span></div>
-              <div class="v-stat"><strong id="statMod">0</strong><span>Moderate</span></div>
-              <div class="v-stat"><strong id="statFood">0</strong><span>Food/Timing</span></div>
+        <!-- TAB 1: INTERACTION WEB + CONFLICT CARDS + FOOD NOTES -->
+        <section id="pane-interactions" class="a-pane active">
+          <div class="web-banner">
+            <div class="web-banner-head">
+              <div>
+                <span class="mini-label">Live Interaction Web</span>
+                <h3>Active Pairwise Map</h3>
+              </div>
+              <span class="legend-pills">
+                <i class="dot dot-red"></i>Major
+                <i class="dot dot-gold"></i>Moderate
+                <i class="dot dot-blue"></i>Clear
+              </span>
             </div>
+            <svg id="interactionGraph" viewBox="0 0 560 170" role="img" aria-label="Medication interaction network graph"></svg>
           </div>
 
-          <!-- SIGNATURE INTERACTIVE INTERACTION CONSTELLATION MAP -->
-          <div class="constellation-card">
-            <div class="card-head">
-              <span class="eyebrow">Interaction Web</span>
-              <span id="graphLegendText" class="graph-legend">Red = Major · Amber = Caution · Green = Clear</span>
-            </div>
-            <svg id="interactionGraph" viewBox="0 0 380 210" role="img" aria-label="Medication interaction network graph"></svg>
-          </div>
-        </div>
-
-        <!-- 3-TAB ANALYSIS NAV -->
-        <div class="analysis-tabs" role="tablist">
-          <button class="a-tab active" data-tab="interactions" type="button">Interactions &amp; Fixes</button>
-          <button class="a-tab" data-tab="schedule" type="button">Daily Fridge Schedule</button>
-          <button class="a-tab" data-tab="pharmacist" type="button">Pharmacist &amp; Family Note</button>
-        </div>
-
-        <!-- TAB 1: INTERACTIONS, DUPLICATES & FOOD ALERTS -->
-        <div id="pane-interactions" class="a-pane active">
           <div id="alertsContainer" class="alerts-stack"></div>
           <div id="foodContainer" class="food-stack"></div>
-        </div>
+        </section>
 
-        <!-- TAB 2: SMART CONFLICT-FREE DAILY SCHEDULE -->
-        <div id="pane-schedule" class="a-pane">
-          <p class="note-text">Marigold automatically separates absorption-blocking medications (such as Levothyroxine and Calcium) into safe 4-hour windows so doses work at full strength.</p>
+        <!-- TAB 2: ACTIVE CABINET & LIVE OPENFDA LABELS -->
+        <section id="pane-cabinet" class="a-pane">
+          <p class="pane-intro">Every bottle in your cabinet is verified live against the public U.S. FDA OpenFDA Drug Label API. Tap <strong>View FDA Label</strong> on any bottle to inspect official boxed warnings and interaction excerpts.</p>
+          <div id="activeMedList" class="med-list"></div>
+        </section>
+
+        <!-- TAB 3: AUTO-SPACED DAILY FRIDGE SCHEDULE -->
+        <section id="pane-schedule" class="a-pane">
+          <p class="pane-intro">Marigold automatically spaces absorption-conflicting medications (such as Levothyroxine and Calcium/antacids) at least 4 hours apart into a clean printable daily schedule.</p>
           <div id="scheduleGrid" class="schedule-grid"></div>
-        </div>
+        </section>
 
-        <!-- TAB 3: PHARMACIST QUESTIONS & MULTILINGUAL FAMILY CARD -->
-        <div id="pane-pharmacist" class="a-pane">
-          <div class="card">
-            <div class="card-head">
-              <span class="eyebrow">Caregiver Summary &amp; Questions for Your Pharmacist</span>
-              <button id="copyCardBtn" class="btn btn-primary btn-sm" type="button">Copy Note</button>
+        <!-- TAB 4: PHARMACIST QUESTIONS & SAFETY GUARDRAILS -->
+        <section id="pane-pharmacist" class="a-pane">
+          <div class="note-card">
+            <div class="note-card-head">
+              <div>
+                <span class="mini-label">Multilingual Family &amp; Caregiver Export</span>
+                <h3>Questions for Your Pharmacist</h3>
+              </div>
+              <button id="copyCardBtn" class="cta-marigold cta-sm" type="button">Copy Note</button>
             </div>
             <textarea id="pharmacistOutput" rows="11" readonly></textarea>
           </div>
 
-          <div class="disclaimer-box">
-            <span class="eyebrow">Safety Guardrails &amp; Known Limitations</span>
-            <p class="note-text">
-              Marigold is an educational family medication-literacy tool backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney or liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
+          <div class="guardrail-card">
+            <span class="mini-label">Safety Guardrails &amp; Limitations</span>
+            <p class="pane-intro">
+              Marigold is an educational medication-literacy companion backed by the public U.S. FDA OpenFDA Drug Labeling API and curated clinical interaction rules. It is <strong>not</strong> a substitute for a licensed physician or pharmacist, does not account for individual kidney or liver lab values or exact milligram dosages, and should never be used to stop a prescribed medication without medical guidance. In an emergency, call 911 or Poison Control (1-800-222-1222).
             </p>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- LIVE CAMERA / BOTTLE PHOTO SCANNER MODAL -->
@@ -142,8 +181,8 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <span class="eyebrow">Bottle Label Scanner</span>
-          <h2 id="scanModalTitle">Scan or Upload a Medication Label</h2>
+          <span class="mini-label">Bottle Label Scanner</span>
+          <h2 id="scanModalTitle">Scan or Upload a Label</h2>
         </div>
         <button id="closeScanBtn" class="close-btn" type="button" aria-label="Close">×</button>
       </div>
@@ -153,8 +192,8 @@
         <div id="cameraPlaceholder" class="camera-placeholder">
           <p>Point your camera at a prescription bottle or upload a label photo.</p>
           <div class="camera-actions">
-            <button id="startCamBtn" class="btn btn-primary" type="button">Start Live Camera</button>
-            <label class="btn btn-ghost upload-label">
+            <button id="startCamBtn" class="cta-marigold cta-sm" type="button">Start Live Camera</button>
+            <label class="pill-outline-btn upload-label">
               Upload Label Photo
               <input id="labelFileInput" type="file" accept="image/*" hidden />
             </label>
@@ -165,10 +204,10 @@
       <div id="scanResultBox" class="scan-result hidden"></div>
 
       <div class="quick-detect">
-        <span class="eyebrow">Or Simulate Scanning Common Bottles</span>
+        <span class="mini-label">Or Tap a Sample Bottle to Add</span>
         <div class="chip-row">
           <button class="chip-btn" data-scan-drug="warfarin" type="button">+ Warfarin 5mg</button>
-          <button class="chip-btn" data-scan-drug="ibuprofen" type="button">+ Advil (Ibuprofen 200mg)</button>
+          <button class="chip-btn" data-scan-drug="ibuprofen" type="button">+ Advil (Ibuprofen)</button>
           <button class="chip-btn" data-scan-drug="nyquil" type="button">+ NyQuil Cold &amp; Flu</button>
           <button class="chip-btn" data-scan-drug="acetaminophen" type="button">+ Tylenol (Acetaminophen)</button>
           <button class="chip-btn" data-scan-drug="levothyroxine" type="button">+ Levothyroxine 50mcg</button>
@@ -178,6 +217,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
