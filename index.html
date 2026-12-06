@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="page-bg">
@@ -26,7 +26,9 @@
         <!-- Stage Top Header -->
         <div class="stage-top">
           <div class="brand">
-            <img class="brand-emblem" src="assets/marigold-mascot.png" alt="Marigold mascot wearing marigold blossom-cross logo" width="40" height="40" />
+            <div class="brand-emblem-wrap">
+              <img class="brand-emblem" src="assets/marigold-pup.png" alt="Marigold mascot" width="34" height="34" />
+            </div>
             <span class="wordmark">marigold</span>
           </div>
 
@@ -72,14 +74,14 @@
         <div class="stage-sheet">
           <div class="sheet-head">
             <div>
-              <h2>Medicine Cabinet</h2>
+              <h2 id="cabinetHeading">Medicine Cabinet</h2>
               <span id="medCountPill" class="sheet-sub">3 active bottles</span>
             </div>
             <button id="clearAllBtn" class="text-clear-btn" type="button">Clear all</button>
           </div>
 
           <form id="addDrugForm" class="add-pill-form" autocomplete="off">
-            <input id="drugInput" list="drugOptions" type="text" placeholder="Add drug (Warfarin, Advil, Tylenol)..." />
+            <input id="drugInput" list="drugOptions" type="text" placeholder="Add drug (Warfarin, Advil, Tylenol)..." aria-label="Search verified medication" />
             <datalist id="drugOptions"></datalist>
             <button id="addDrugBtn" class="circle-add-btn" type="submit" aria-label="Add medication">+</button>
           </form>
@@ -87,13 +89,13 @@
           <div id="searchPreview" class="search-preview hidden" aria-live="polite"></div>
 
           <div class="preset-strip">
-            <span class="mini-label">Sample cabinets</span>
+            <span id="presetsLabel" class="mini-label">Sample cabinets</span>
             <div id="scenarioList" class="scenario-chips"></div>
           </div>
 
           <button id="openScanBtn" class="cta-marigold" type="button">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>Scan Bottle Label</span>
+            <span id="scanBtnLabel">Scan Bottle Label</span>
           </button>
         </div>
       </aside>
@@ -121,10 +123,10 @@
           <div class="web-banner">
             <div class="web-banner-head">
               <div class="map-title-group">
-                <h3>Interaction map</h3>
+                <h3 id="mapHeading">Interaction map</h3>
                 <span id="safetyScorePill" class="score-pill score-major">28 / 100 · High risk</span>
               </div>
-              <span class="legend-pills">
+              <span id="mapLegend" class="legend-pills">
                 <span><i class="dot dot-red"></i>Major</span>
                 <span><i class="dot dot-gold"></i>Moderate</span>
                 <span><i class="dot dot-blue"></i>Clear</span>
@@ -141,7 +143,7 @@
           <div class="ai-counselor-card" aria-live="polite">
             <form id="geminiQuestionForm" class="ai-bar-row">
               <input id="geminiQuestionInput" type="text" placeholder="Ask a question about these medications (e.g. safer pain reliever with Warfarin)..." aria-label="Ask a caregiver question" />
-              <button class="btn-subtle" type="submit">Ask</button>
+              <button id="askBtnSubmit" class="btn-subtle" type="submit">Ask</button>
               <button id="askGeminiBtn" class="btn-ink" type="button">Plain-language summary</button>
             </form>
             <div id="geminiOutput" class="ai-output hidden"></div>
@@ -149,6 +151,14 @@
 
           <div id="alertsContainer" class="alerts-stack"></div>
           <div id="foodContainer" class="food-stack"></div>
+
+          <!-- ACCESSIBLE VISUAL QUICK-ADD SHELF (NO TYPING REQUIRED) -->
+          <div class="quick-shelf">
+            <div class="quick-shelf-head">
+              <span id="quickShelfLabel" class="mini-label">Quick-add common household medicines (tap to add)</span>
+            </div>
+            <div id="quickShelfGrid" class="quick-shelf-grid"></div>
+          </div>
         </section>
 
         <!-- TAB 2: ACTIVE CABINET & LIVE OPENFDA LABELS -->
@@ -183,6 +193,11 @@
             </p>
           </div>
         </section>
+        <!-- TRUSTWORTHY ACCESSIBLE SAFETY FOOTER -->
+        <footer id="safetyFooter" class="safety-footer" role="contentinfo">
+          <span><strong>Emergency:</strong> Call 911 · <strong>U.S. Poison Control:</strong> 1-800-222-1222</span>
+          <span>Educational medication-literacy tool · Never stop prescribed drugs without asking your doctor.</span>
+        </footer>
       </main>
     </div>
   </div>
@@ -228,6 +243,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=13"></script>
+  <script type="module" src="app.js?v=14"></script>
 </body>
 </html>

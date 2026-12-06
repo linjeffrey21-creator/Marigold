@@ -43,6 +43,174 @@ const interactionGraph = document.getElementById('interactionGraph');
 const safetyScorePill = document.getElementById('safetyScorePill');
 const mapInspector = document.getElementById('mapInspector');
 const undoBanner = document.getElementById('undoBanner');
+const quickShelfGrid = document.getElementById('quickShelfGrid');
+
+const I18N = {
+  en: {
+    cabinetHeading: 'Medicine Cabinet',
+    clearAll: 'Clear all',
+    searchPh: 'Add drug (Warfarin, Advil, Tylenol)...',
+    presetsLabel: 'Sample cabinets',
+    scanBtn: 'Scan Bottle Label',
+    tabInteractions: 'Interactions & Fixes',
+    tabLabels: 'FDA Labels',
+    tabSchedule: 'Daily Schedule',
+    tabPharmacist: 'Pharmacist Note',
+    contrast: 'Contrast',
+    listen: 'Listen',
+    stop: 'Stop',
+    mapHeading: 'Interaction map',
+    askPh: 'Ask a question about these medications (e.g. safer pain reliever with Warfarin)...',
+    askBtn: 'Ask',
+    explainBtn: 'Plain-language summary',
+    quickShelfLabel: 'Quick-add common household medicines (tap to add or remove)',
+    readyTag: 'Ready to check',
+    readyTitle: 'Add 2+ bottles to check',
+    readySub: 'Marigold verifies every active ingredient against clinical rules and live U.S. FDA labels.',
+    majorTag: 'Major alert',
+    modTag: 'Moderate caution',
+    clearTag: 'Cabinet clear',
+    clearTitle: 'No major conflicts found',
+    clearSub: 'Your active bottles are clear of major pairwise conflicts. Review food notes below.',
+    emptyBottles: 'Tap any medicine below or pick a sample cabinet to start',
+    watchFor: 'Watch for:',
+    mechShow: 'Clinical mechanism',
+    mechHide: 'Hide mechanism',
+    testWithout: 'Test without',
+    majorLabel: 'Major conflict',
+    modLabel: 'Moderate caution',
+    foodHeading: 'Food, alcohol & timing notes',
+    footerLeft: '<strong>Emergency:</strong> Call 911 · <strong>U.S. Poison Control:</strong> 1-800-222-1222',
+    footerRight: 'Educational medication-literacy tool · Never stop prescribed drugs without asking your doctor.',
+  },
+  es: {
+    cabinetHeading: 'Botiquín Familiar',
+    clearAll: 'Borrar todo',
+    searchPh: 'Buscar medicamento (Warfarin, Advil, Tylenol)...',
+    presetsLabel: 'Ejemplos de botiquín',
+    scanBtn: 'Escanear Etiqueta',
+    tabInteractions: 'Interacciones',
+    tabLabels: 'Etiquetas FDA',
+    tabSchedule: 'Horario Diario',
+    tabPharmacist: 'Nota Farmacéutica',
+    contrast: 'Contraste',
+    listen: 'Escuchar',
+    stop: 'Detener',
+    mapHeading: 'Mapa de interacciones',
+    askPh: 'Haz una pregunta sobre estos medicamentos...',
+    askBtn: 'Preguntar',
+    explainBtn: 'Resumen sencillo',
+    quickShelfLabel: 'Agregar rápido medicamentos comunes (toca para agregar o quitar)',
+    readyTag: 'Listo para revisar',
+    readyTitle: 'Agrega 2+ medicamentos',
+    readySub: 'Marigold verifica cada ingrediente activo con reglas clínicas y etiquetas oficiales de la FDA.',
+    majorTag: 'Alerta grave',
+    modTag: 'Precaución moderada',
+    clearTag: 'Botiquín seguro',
+    clearTitle: 'Sin conflictos graves',
+    clearSub: 'No se detectaron conflictos graves entre estos medicamentos. Revisa las notas de comida abajo.',
+    emptyBottles: 'Toca un medicamento abajo o elige un botiquín de ejemplo para comenzar',
+    watchFor: 'Señales de alerta:',
+    mechShow: 'Mecanismo clínico',
+    mechHide: 'Ocultar mecanismo',
+    testWithout: 'Probar sin',
+    majorLabel: 'Conflicto grave',
+    modLabel: 'Precaución',
+    foodHeading: 'Notas de comida, alcohol y horarios',
+    footerLeft: '<strong>Emergencia:</strong> Llama al 911 · <strong>Control de Envenenamiento:</strong> 1-800-222-1222',
+    footerRight: 'Herramienta educativa · Nunca suspendas un medicamento recetado sin consultar a tu médico.',
+  },
+  zh: {
+    cabinetHeading: '家庭药箱',
+    clearAll: '清空全部',
+    searchPh: '搜索药物（如 Warfarin、Advil、Tylenol）...',
+    presetsLabel: '常见家庭药箱示例',
+    scanBtn: '扫描药瓶标签',
+    tabInteractions: '冲突与建议',
+    tabLabels: 'FDA 标签',
+    tabSchedule: '每日服药表',
+    tabPharmacist: '药师沟通卡',
+    contrast: '高对比度',
+    listen: '朗读',
+    stop: '停止',
+    mapHeading: '药物相互作用图谱',
+    askPh: '询问关于这些药物的问题（例如：配华法林更安全的止痛药）...',
+    askBtn: '提问',
+    explainBtn: '通俗总结',
+    quickShelfLabel: '快捷添加常见家庭药物（点击即可添加或移除）',
+    readyTag: '准备检查',
+    readyTitle: '添加 2 种以上药物开始检查',
+    readySub: 'Marigold 会根据临床规则与美国 FDA 实时官方标签核验每一种有效成分。',
+    majorTag: '严重冲突警报',
+    modTag: '中度注意',
+    clearTag: '药箱安全',
+    clearTitle: '未发现严重冲突',
+    clearSub: '当前药物组合未发现严重相互作用，请留意下方的饮食与服药时间提示。',
+    emptyBottles: '点击下方常见药物或选择一个示例药箱立即开始',
+    watchFor: '需警惕症状：',
+    mechShow: '查看药理机制',
+    mechHide: '收起药理机制',
+    testWithout: '尝试移除',
+    majorLabel: '严重冲突',
+    modLabel: '中度注意',
+    foodHeading: '饮食、酒精与服药时间提示',
+    footerLeft: '<strong>紧急情况：</strong>拨打 911 · <strong>美国中毒控制中心：</strong>1-800-222-1222',
+    footerRight: '家庭用药科普工具 · 请勿在未咨询医生的情况下自行停用处方药。',
+  },
+};
+
+function applyLanguageUI() {
+  const t = I18N[state.lang] || I18N.en;
+  document.getElementById('cabinetHeading').textContent = t.cabinetHeading;
+  clearAllBtn.textContent = t.clearAll;
+  drugInput.placeholder = t.searchPh;
+  document.getElementById('presetsLabel').textContent = t.presetsLabel;
+  document.getElementById('scanBtnLabel').textContent = t.scanBtn;
+  document.querySelector('[data-tab="interactions"]').textContent = t.tabInteractions;
+  document.querySelector('[data-tab="cabinet"]').innerHTML = `${t.tabLabels} (<span id="tabMedCount">${state.meds.length}</span>)`;
+  document.querySelector('[data-tab="schedule"]').textContent = t.tabSchedule;
+  document.querySelector('[data-tab="pharmacist"]').textContent = t.tabPharmacist;
+  a11yContrastBtn.textContent = t.contrast;
+  if (!window.speechSynthesis?.speaking) readAloudBtn.textContent = t.listen;
+  document.getElementById('mapHeading').textContent = t.mapHeading;
+  geminiQuestionInput.placeholder = t.askPh;
+  document.getElementById('askBtnSubmit').textContent = t.askBtn;
+  askGeminiBtn.textContent = t.explainBtn;
+  document.getElementById('quickShelfLabel').textContent = t.quickShelfLabel;
+  const footer = document.getElementById('safetyFooter');
+  if (footer) footer.innerHTML = `<span>${t.footerLeft}</span><span>${t.footerRight}</span>`;
+}
+
+const QUICK_SHELF_IDS = ['warfarin', 'ibuprofen', 'aspirin', 'acetaminophen', 'nyquil', 'lisinopril', 'levothyroxine', 'calcium'];
+
+function renderQuickShelf() {
+  if (!quickShelfGrid) return;
+  quickShelfGrid.innerHTML = '';
+  QUICK_SHELF_IDS.forEach((id) => {
+    const med = DRUG_CATALOG.find(d => d.id === id);
+    if (!med) return;
+    const active = state.meds.some(m => m.id === med.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `quick-med-btn${active ? ' in-cabinet' : ''}`;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.innerHTML = `
+      <div>
+        <strong>${med.name}</strong>
+        <span>${med.brand.split(',')[0]}</span>
+      </div>
+      <span class="quick-med-plus">${active ? '✓' : '+'}</span>`;
+    btn.addEventListener('click', () => {
+      if (active) {
+        state.meds = state.meds.filter(m => m.id !== med.id);
+      } else {
+        state.meds.push(med);
+      }
+      refreshAll();
+    });
+    quickShelfGrid.appendChild(btn);
+  });
+}
 
 const alertsContainer = document.getElementById('alertsContainer');
 const foodContainer = document.getElementById('foodContainer');
@@ -231,8 +399,9 @@ function getWorstForMed(med, analysis) {
 
 function renderBottles(analysis) {
   bottleShowcase.innerHTML = '';
+  const t = I18N[state.lang] || I18N.en;
   if (!state.meds.length) {
-    bottleShowcase.innerHTML = `<p style="font-size:0.82rem;opacity:0.85;text-align:center;padding:12px;">Add medications below to see your live pill bottles</p>`;
+    bottleShowcase.innerHTML = `<p style="font-size:0.84rem;opacity:0.94;text-align:center;padding:12px 16px;font-weight:600;">${t.emptyBottles}</p>`;
     return;
   }
 
@@ -402,8 +571,13 @@ function renderConstellation(analysis) {
 
 function renderMedList() {
   const count = state.meds.length;
-  medCountPill.textContent = `${count} active bottle${count === 1 ? '' : 's'}`;
-  tabMedCount.textContent = String(count);
+  medCountPill.textContent = state.lang === 'zh'
+    ? `当前 ${count} 种药物`
+    : state.lang === 'es'
+      ? `${count} medicamento${count === 1 ? '' : 's'} activo${count === 1 ? '' : 's'}`
+      : `${count} active bottle${count === 1 ? '' : 's'}`;
+  const tabCountEl = document.getElementById('tabMedCount');
+  if (tabCountEl) tabCountEl.textContent = String(count);
 
   if (!count) {
     activeMedList.innerHTML = `<p class="pane-intro">Your cabinet is empty. Add a medication on the left or tap Scan Bottle Label.</p>`;
@@ -478,6 +652,9 @@ function renderMedList() {
 }
 
 function renderAudit() {
+  const t = I18N[state.lang] || I18N.en;
+  applyLanguageUI();
+  renderQuickShelf();
   const analysis = analyzeMedList(state.meds, state.lang);
   renderBottles(analysis);
   renderConstellation(analysis);
@@ -502,28 +679,44 @@ function renderAudit() {
   statMod.textContent = String(analysis.modCount);
   statFood.textContent = String(analysis.foodAlerts.length);
 
-  // Shift bold color-block stage dynamically
+  // Shift bold color-block stage dynamically (fully localized EN / ES / ZH)
   stagePanel.classList.remove('theme-major', 'theme-moderate', 'theme-clear');
   if (state.meds.length < 2) {
     stagePanel.classList.add('theme-clear');
-    verdictTag.textContent = 'Ready to check';
-    verdictTitle.textContent = 'Add 2+ bottles to check';
-    verdictSub.textContent = 'Marigold verifies every active ingredient against clinical rules and live U.S. FDA labels.';
+    verdictTag.textContent = t.readyTag;
+    verdictTitle.textContent = t.readyTitle;
+    verdictSub.textContent = t.readySub;
   } else if (analysis.status === 'major') {
     stagePanel.classList.add('theme-major');
-    verdictTag.textContent = 'Major alert';
-    verdictTitle.textContent = `${analysis.majorCount} major conflict${analysis.majorCount > 1 ? 's' : ''} found`;
-    verdictSub.textContent = 'Never stop a prescribed drug on your own. Test removing an OTC bottle or copy the Pharmacist Note.';
+    verdictTag.textContent = t.majorTag;
+    verdictTitle.textContent = state.lang === 'zh'
+      ? `发现 ${analysis.majorCount} 项严重冲突`
+      : state.lang === 'es'
+        ? `${analysis.majorCount} conflicto${analysis.majorCount > 1 ? 's' : ''} grave${analysis.majorCount > 1 ? 's' : ''}`
+        : `${analysis.majorCount} major conflict${analysis.majorCount > 1 ? 's' : ''} found`;
+    verdictSub.textContent = state.lang === 'zh'
+      ? '请勿自行停用处方药。可尝试在右侧移除非处方药或打印药师沟通卡。'
+      : state.lang === 'es'
+        ? 'Nunca suspendas un medicamento recetado por tu cuenta. Prueba quitar uno de venta libre abajo.'
+        : 'Never stop a prescribed drug on your own. Test removing an OTC bottle or copy the Pharmacist Note.';
   } else if (analysis.status === 'moderate') {
     stagePanel.classList.add('theme-moderate');
-    verdictTag.textContent = 'Moderate caution';
-    verdictTitle.textContent = `${analysis.modCount} timing or dose caution${analysis.modCount > 1 ? 's' : ''}`;
-    verdictSub.textContent = 'Check the Daily Schedule tab to space these bottles safely apart.';
+    verdictTag.textContent = t.modTag;
+    verdictTitle.textContent = state.lang === 'zh'
+      ? `发现 ${analysis.modCount} 项服药间隔或剂量注意`
+      : state.lang === 'es'
+        ? `${analysis.modCount} precaución${analysis.modCount > 1 ? 'es' : ''} de horario o dosis`
+        : `${analysis.modCount} timing or dose caution${analysis.modCount > 1 ? 's' : ''}`;
+    verdictSub.textContent = state.lang === 'zh'
+      ? '打开“每日服药表”查看安全间隔时间。'
+      : state.lang === 'es'
+        ? 'Revisa la pestaña Horario Diario para espaciar estas dosis de forma segura.'
+        : 'Check the Daily Schedule tab to space these bottles safely apart.';
   } else {
     stagePanel.classList.add('theme-clear');
-    verdictTag.textContent = 'Cabinet clear';
-    verdictTitle.textContent = 'No major conflicts found';
-    verdictSub.textContent = 'Your active bottles are clear of major pairwise conflicts. Review food notes below.';
+    verdictTag.textContent = t.clearTag;
+    verdictTitle.textContent = t.clearTitle;
+    verdictSub.textContent = t.clearSub;
   }
 
   alertsContainer.innerHTML = '';
@@ -556,20 +749,26 @@ function renderAudit() {
         <h3>${item.title}</h3>
         ${Array.isArray(item.organs) && item.organs.length ? `<div class="organ-tags">${item.organs.map(o => `<span class="organ-tag">${o}</span>`).join('')}</div>` : ''}
         <p class="alert-plain">${item.summary}</p>
-        ${item.watchFor ? `<div class="watch-strip"><strong>Watch for:</strong> ${item.watchFor}</div>` : ''}
+        ${item.watchFor ? `<div class="watch-strip"><strong>${t.watchFor}</strong> ${item.watchFor}</div>` : ''}
         <p class="alert-action-text">${item.action}</p>
-        <button class="alert-mech-toggle" type="button">Clinical mechanism</button>
+        <button class="alert-mech-toggle" type="button">${t.mechShow}</button>
         <p class="alert-mech hidden">${item.mechanism}</p>
       </div>
       <div class="alert-side">
-        <span class="sev-pill">${item.severity === 'major' ? 'Major conflict' : 'Moderate caution'}</span>
-        <button class="btn-fix" type="button">Test without ${item.drugB}</button>
+        <span class="sev-pill">${item.severity === 'major' ? t.majorLabel : t.modLabel}</span>
+        <div class="alert-side-actions">
+          <button class="btn-card-speak" type="button" aria-label="Read aloud ${item.drugA} and ${item.drugB} warning" title="${t.listen}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+          <button class="btn-fix" type="button">${t.testWithout} ${item.drugB}</button>
+        </div>
       </div>`;
     const mechToggle = card.querySelector('.alert-mech-toggle');
     const mechText = card.querySelector('.alert-mech');
     mechToggle.addEventListener('click', () => {
       const hidden = mechText.classList.toggle('hidden');
-      mechToggle.textContent = hidden ? 'Clinical mechanism' : 'Hide mechanism';
+      mechToggle.textContent = hidden ? t.mechShow : t.mechHide;
+    });
+    card.querySelector('.btn-card-speak').addEventListener('click', () => {
+      speakText(`${item.drugA} + ${item.drugB}. ${item.title}. ${item.summary} ${item.watchFor || ''} ${item.action}`);
     });
     card.querySelector('.btn-fix').addEventListener('click', () => {
       const removed = state.meds.find(m => m.name === item.drugB);
@@ -591,7 +790,7 @@ function renderAudit() {
   if (analysis.foodAlerts.length) {
     const head = document.createElement('span');
     head.className = 'mini-label';
-    head.textContent = 'Food, alcohol & timing notes';
+    head.textContent = t.foodHeading;
     foodContainer.appendChild(head);
     const grid = document.createElement('div');
     grid.className = 'food-grid';
@@ -715,6 +914,7 @@ document.querySelectorAll('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     state.lang = btn.dataset.lang;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderMedList();
     renderAudit();
   });
 });

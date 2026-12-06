@@ -3,8 +3,8 @@
   --white: #ffffff;
   --surface-soft: #f5f7fa;
   --ink: #111317;
-  --muted: #667080;
-  --line: #e8edf2;
+  --muted: #4b5563;
+  --line: #e4e8ee;
 
   /* Bold Color-Block Stage Palettes */
   --crimson-top: #b31942;
@@ -111,14 +111,31 @@ html, body {
   align-items: center;
   gap: 10px;
 }
-.brand-emblem {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  object-fit: cover;
-  box-shadow: 0 6px 16px rgba(17, 19, 23, 0.26);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+.brand-emblem-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
+  background: rgba(115, 12, 42, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 6px 14px rgba(17, 19, 23, 0.18);
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+.stage-panel.theme-clear .brand-emblem-wrap {
+  background: rgba(31, 66, 94, 0.48);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+.stage-panel.theme-moderate .brand-emblem-wrap {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(17, 19, 23, 0.12);
+}
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
 }
 .wordmark {
   font-size: 1.44rem;
@@ -986,9 +1003,9 @@ body.a11y-contrast .sheet-sub {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 150px;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 162px;
 }
 .sev-pill {
   display: inline-flex;
@@ -1006,23 +1023,105 @@ body.a11y-contrast .sheet-sub {
   background: currentColor;
 }
 .alert-card.major .sev-pill { color: var(--red); }
-
-.btn-fix {
-  height: 33px;
-  padding: 0 13px;
+.alert-side-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-card-speak {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #d5dbe3;
-  background: #ffffff;
+  border: 1px solid #cfd6e0;
+  background: #f8f9fb;
   color: var(--ink);
   font-family: inherit;
   font-size: 0.74rem;
-  font-weight: 600;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.btn-card-speak:hover { border-color: var(--ink); background: #ffffff; }
+.btn-fix {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #cfd6e0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(17, 19, 23, 0.04);
   transition: all 0.14s ease;
 }
 .btn-fix:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+
+/* ACCESSIBLE QUICK-ADD HOUSEHOLD MEDICINE SHELF */
+.quick-shelf {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quick-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.quick-med-btn {
+  min-height: 48px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fafbfc;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.quick-med-btn:hover { border-color: var(--ink); background: #ffffff; }
+.quick-med-btn.in-cabinet {
+  background: var(--sage-soft);
+  border-color: #b7dfc8;
+}
+.quick-med-btn strong { display: block; font-size: 0.77rem; font-weight: 700; color: var(--ink); }
+.quick-med-btn span { display: block; font-size: 0.68rem; color: var(--muted); }
+.quick-med-plus {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.quick-med-btn.in-cabinet .quick-med-plus { color: var(--sage); font-size: 0.76rem; }
+
+/* BOTTOM SAFETY & ACCESSIBILITY FOOTER */
+.safety-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.safety-footer strong { color: var(--ink); }
 
 .food-grid {
   display: grid;
