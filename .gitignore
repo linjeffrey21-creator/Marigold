@@ -3,5 +3,6 @@
 .env.*
 node_modules/
 submission/*.wav
+submission/*.pcm
 submission/*.mp4
 submission/blender_intro/
