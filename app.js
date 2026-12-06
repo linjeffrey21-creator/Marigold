@@ -187,7 +187,6 @@ function applyLanguageUI() {
   document.querySelector('[data-tab="schedule"]').textContent = t.tabSchedule;
   document.querySelector('[data-tab="pharmacist"]').textContent = t.tabPharmacist;
   a11yContrastBtn.textContent = t.contrast;
-  if (!window.speechSynthesis?.speaking) readAloudBtn.textContent = t.listen;
   document.getElementById('mapHeading').textContent = t.mapHeading;
   geminiQuestionInput.placeholder = t.askPh;
   askGeminiBtn.textContent = t.explainBtn;
@@ -249,7 +248,6 @@ let latestPlainDoctorNote = '';
 // Accessibility & Gemini 3.5 Counselor refs
 const a11yTextBtn = document.getElementById('a11yTextBtn');
 const a11yContrastBtn = document.getElementById('a11yContrastBtn');
-const readAloudBtn = document.getElementById('readAloudBtn');
 const askGeminiBtn = document.getElementById('askGeminiBtn');
 const geminiQuestionForm = document.getElementById('geminiQuestionForm');
 const geminiQuestionInput = document.getElementById('geminiQuestionInput');
@@ -1060,30 +1058,13 @@ function speakText(text) {
   if (!('speechSynthesis' in window)) return;
   if (window.speechSynthesis.speaking) {
     window.speechSynthesis.cancel();
-    readAloudBtn.setAttribute('aria-pressed', 'false');
-    readAloudBtn.textContent = 'Listen';
     return;
   }
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = state.lang === 'es' ? 'es-ES' : state.lang === 'zh' ? 'zh-CN' : 'en-US';
   utter.rate = 0.95;
-  utter.onend = () => {
-    readAloudBtn.setAttribute('aria-pressed', 'false');
-    readAloudBtn.textContent = 'Listen';
-  };
-  readAloudBtn.setAttribute('aria-pressed', 'true');
-  readAloudBtn.textContent = 'Stop';
   window.speechSynthesis.speak(utter);
 }
-
-readAloudBtn.addEventListener('click', () => {
-  const analysis = analyzeMedList(state.meds, state.lang);
-  const parts = [
-    `Marigold safety check. ${verdictTitle.textContent}.`,
-    ...analysis.interactions.map(i => `${i.drugA} and ${i.drugB}: ${i.title}. ${i.summary} ${i.action}`),
-  ];
-  speakText(parts.join(' '));
-});
 
 // Live Grounded Gemini 3.5 Flash-Lite Caregiver Counselor
 async function runGeminiCounselor(question = '') {
