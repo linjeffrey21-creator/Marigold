@@ -104,20 +104,20 @@ def add_caption(name, text, start_f, dur_f, channel=5, y_pos=0.075, size=28):
     txt.use_shadow = True
     txt.blend_type = 'ALPHA_OVER'
 
-add_caption("Cap0A", "Every day, families mix prescriptions & OTC bottles without seeing hidden bleeding risks.", 8, 92)
-add_caption("Cap0B", "Marigold catches dangerous drug interactions in seconds — backed by live U.S. FDA labels.", 104, 86)
+add_caption("Cap0A", "Millions of families mix prescriptions and store-bought pills without seeing hidden dangers.", 8, 92)
+add_caption("Cap0B", "One wrong pairing, like Warfarin and Advil, can cause severe internal bleeding.", 104, 86)
 
 cursor += intro_len
 
 # 3. Act 2: Live App Walkthrough Slides (7 real screenshots, 8s = 240 frames each, 15f crossfade)
 slides = [
-    ("shot1_hero.png", "Live Interaction Map + Drugs.com-style clinical report: Warfarin + Ibuprofen + Aspirin"),
-    ("shot7_real_scan.png", "Real FDA Advil photo scanned live by Gemini 3.5 Flash-Lite & verified against our database"),
-    ("shot2_gemini35.png", "Grounded Gemini 3.5 Caregiver Counselor: 6th-grade summary, safe steps & pharmacist questions"),
-    ("shot5_tier2_eliquis.png", "Tier 2 Universal U.S. FDA Lookup (20,000+ drugs): Eliquis + Ibuprofen flags live FDA warning"),
-    ("shot3_schedule.png", "24-Hour Circadian Daily Schedule: automatic 4+ hour safe spacing for Levothyroxine & Calcium"),
-    ("shot4_doctor_note.png", "Printable Doctor & Pharmacist Summary: OpenFDA Verified table + checkable visit questions"),
-    ("shot6_zh_a11y.png", "Full EN / ES / 中文 + A+ Senior Text + 1.00 sensitivity / 1.00 specificity (python eval/run_eval.py)"),
+    ("shot1_hero.png", "Marigold maps every conflict clearly, with warning signs and safe next steps."),
+    ("shot7_real_scan.png", "Snap a photo of any bottle — Marigold reads it and refuses to guess if unsure."),
+    ("shot2_gemini35.png", "Need it in plain English? Get a calm family summary and questions for your pharmacist."),
+    ("shot5_tier2_eliquis.png", "Search over 20,000 U.S. FDA medications, like Eliquis, and catch live label warnings."),
+    ("shot3_schedule.png", "Marigold even builds a daily fridge schedule, spacing conflicting pills 4+ hours apart."),
+    ("shot4_doctor_note.png", "Print or copy a clean Doctor Summary to bring straight to your next visit."),
+    ("shot6_zh_a11y.png", "Built for every family: English, Spanish, and Chinese, with large text and high contrast."),
 ]
 
 prev_strip = None
