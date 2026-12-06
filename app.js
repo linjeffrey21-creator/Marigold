@@ -246,16 +246,13 @@ function buildBottleSVG(med, idx) {
       <!-- Glossy Left Specular Highlight -->
       <rect x="21" y="42" width="7" height="106" rx="3.5" fill="#ffffff" opacity="0.22" />
 
-      <!-- Mini Marigold Petal Ring on Label -->
-      <g transform="translate(55, 59)" fill="${pal.text}" opacity="0.92">
-        <circle cx="0" cy="-7" r="1.7" />
-        <circle cx="0" cy="7" r="1.7" />
-        <circle cx="-7" cy="0" r="1.7" />
-        <circle cx="7" cy="0" r="1.7" />
-        <circle cx="-5" cy="-5" r="1.5" />
-        <circle cx="5" cy="5" r="1.5" />
-        <circle cx="5" cy="-5" r="1.5" />
-        <circle cx="-5" cy="5" r="1.5" />
+      <!-- Mini Marigold Blossom-Cross Emblem on Label -->
+      <g transform="translate(55, 59)" fill="${pal.text}" opacity="0.94">
+        <path d="M0 -9 C3 -9 4 -5.5 2 -2.5 L-2 -2.5 C-4 -5.5 -3 -9 0 -9 Z" />
+        <path d="M0 9 C3 9 4 5.5 2 2.5 L-2 2.5 C-4 5.5 -3 9 0 9 Z" />
+        <path d="M-9 0 C-9 -3 -5.5 -4 -2.5 -2 L-2.5 2 C-5.5 4 -9 3 -9 0 Z" />
+        <path d="M9 0 C9 -3 5.5 -4 2.5 -2 L2.5 2 C5.5 4 9 3 9 0 Z" />
+        <circle cx="0" cy="0" r="1.4" />
       </g>
 
       <!-- Drug Label Text -->

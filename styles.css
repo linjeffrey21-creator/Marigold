@@ -106,12 +106,20 @@ html, body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
+}
+.brand-emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  box-shadow: 0 6px 16px rgba(17, 19, 23, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
 }
 .wordmark {
-  font-size: 1.38rem;
+  font-size: 1.44rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .stage-icons {
@@ -220,13 +228,23 @@ html, body {
   background: transparent;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+}
+.bottle-btn::after {
+  content: "";
+  width: 64px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(17, 19, 23, 0.34) 0%, transparent 72%);
+  margin-top: -6px;
+  pointer-events: none;
 }
 .bottle-btn:hover {
-  transform: translateY(-7px) scale(1.04) !important;
+  transform: translateY(-9px) scale(1.05) !important;
 }
 .bottle-svg {
   width: 96px;
@@ -499,27 +517,29 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-wrap: nowrap;
 }
 
 /* ACCESSIBILITY TOOLBAR */
 .a11y-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 .a11y-btn {
-  height: 34px;
-  padding: 0 12px;
+  height: 33px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--white);
   color: var(--ink);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.14s ease;
 }
 .a11y-btn:hover { border-color: var(--ink); }
@@ -534,41 +554,47 @@ html, body {
   color: #214e73;
 }
 
-/* GEMINI 3.5 GROUNDED COUNSELOR CARD */
+/* COMPACT GEMINI 3.5 GROUNDED BAR */
 .ai-counselor-card {
-  background: linear-gradient(135deg, #fffdf6 0%, #f5f9fd 100%);
+  background: linear-gradient(135deg, #fffdf5 0%, #f3f8fd 100%);
   border: 1.5px solid #e6dec5;
-  border-radius: 22px;
-  padding: 15px 18px;
+  border-radius: 20px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  box-shadow: 0 4px 14px rgba(17, 19, 23, 0.03);
 }
-.ai-head {
+.ai-bar-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.ai-head h3 { margin: 2px 0 0; font-size: 1rem; font-weight: 800; }
-.ai-question-form {
-  display: flex;
   gap: 8px;
 }
-.ai-question-form input {
+.ai-spark-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffe066;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ai-bar-row input {
   flex: 1;
-  height: 36px;
-  padding: 0 14px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--white);
   color: var(--ink);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   outline: none;
 }
-.ai-question-form input:focus { border-color: var(--ink); }
+.ai-bar-row input:focus { border-color: var(--ink); }
 .ai-output {
   background: var(--white);
   border: 1px solid var(--line);
