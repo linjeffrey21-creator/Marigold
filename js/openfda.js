@@ -7,9 +7,9 @@ export async function fetchOpenFDALabel(drugName) {
   const key = drugName.trim().toLowerCase();
   if (fdaCache.has(key)) return fdaCache.get(key);
 
-  const clean = drugName.trim().replace(/[^a-zA-Z0-9\s-]/g, '');
-  const query = `openfda.generic_name:"${clean}"+OR+openfda.brand_name:"${clean}"`;
-  const url = `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(query)}&limit=1`;
+  const clean = encodeURIComponent(drugName.trim().replace(/[^a-zA-Z0-9\s-]/g, ''));
+  // OpenFDA requires literal '+' around OR (do not percent-encode '+OR+')
+  const url = `https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22${clean}%22+OR+openfda.brand_name:%22${clean}%22&limit=1`;
 
   try {
     const resp = await fetch(url);
