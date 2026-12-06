@@ -67,9 +67,9 @@ const labelFileInput = document.getElementById('labelFileInput');
 const scanResultBox = document.getElementById('scanResultBox');
 
 const BOTTLE_PALETTES = [
-  { body: '#f7c325', shade: '#d49d08', text: '#111317', capA: '#ffb800', capB: '#e07b00' },
-  { body: '#9c1439', shade: '#6f0b26', text: '#ffffff', capA: '#ff4f79', capB: '#b81d45' },
-  { body: '#3f769e', shade: '#2b5878', text: '#ffffff', capA: '#7cc4fa', capB: '#2b6cb0' },
+  { body: '#f7c325', text: '#1a1408', img: 'assets/bottle-gold.png' },
+  { body: '#9c1439', text: '#ffffff', img: 'assets/bottle-crimson.png' },
+  { body: '#3f769e', text: '#ffffff', img: 'assets/bottle-blue.png' },
 ];
 
 function switchTab(tabName) {
@@ -194,71 +194,26 @@ function renderSmallThumb(medName, sizeClass = 'pair-thumb', swatchClass = 'pair
   return `<div class="${swatchClass}" style="background:${pal.body};color:${pal.text}">${medName.slice(0, 2).toUpperCase()}</div>`;
 }
 
-// Build a crisp 3D-shaded SVG Pill Bottle (inspired by bold apothecary bottle cards)
-function buildBottleSVG(med, idx) {
+// Build a photorealistic 3D studio pill bottle with live printed medication label overlay
+function buildBottleHTML(med, idx) {
   const pal = BOTTLE_PALETTES[idx % BOTTLE_PALETTES.length];
-  const uid = `b_${idx}_${med.id.replace(/[^a-z0-9]/g, '')}`;
-  const labelName = med.name.length > 10 ? med.name.slice(0, 9) + '…' : med.name;
-  const subName = med.ingredient.length > 12 ? med.ingredient.slice(0, 11) + '…' : med.ingredient;
+  const labelName = med.name.length > 11 ? med.name.slice(0, 10) + '…' : med.name;
+  const subName = med.ingredient.length > 13 ? med.ingredient.slice(0, 12) + '…' : med.ingredient;
   return `
-    <svg class="bottle-svg" viewBox="0 0 110 165" aria-hidden="true">
-      <defs>
-        <linearGradient id="${uid}_body" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${pal.shade}" />
-          <stop offset="28%" stop-color="${pal.body}" />
-          <stop offset="76%" stop-color="${pal.body}" />
-          <stop offset="100%" stop-color="${pal.shade}" />
-        </linearGradient>
-        <linearGradient id="${uid}_cap" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#dfe6ee" />
-          <stop offset="35%" stop-color="#ffffff" />
-          <stop offset="85%" stop-color="#f3f6fa" />
-          <stop offset="100%" stop-color="#cfd8e3" />
-        </linearGradient>
-        <linearGradient id="${uid}_gel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${pal.capA}" />
-          <stop offset="100%" stop-color="${pal.capB}" />
-        </linearGradient>
-      </defs>
-
-      <!-- White Ridged Bottle Cap -->
-      <rect x="20" y="6" width="70" height="25" rx="6" fill="url(#${uid}_cap)" />
-      <line x1="28" y1="9" x2="28" y2="28" stroke="#d3dce6" stroke-width="1.3" />
-      <line x1="36" y1="9" x2="36" y2="28" stroke="#d3dce6" stroke-width="1.3" />
-      <line x1="74" y1="9" x2="74" y2="28" stroke="#d3dce6" stroke-width="1.3" />
-      <line x1="82" y1="9" x2="82" y2="28" stroke="#d3dce6" stroke-width="1.3" />
-
-      <!-- Bottle Neck -->
-      <rect x="25" y="30" width="60" height="7" fill="${pal.shade}" opacity="0.7" />
-
-      <!-- Main Bottle Cylinder -->
-      <rect x="13" y="35" width="84" height="122" rx="18" fill="url(#${uid}_body)" />
-
-      <!-- Translucent Lower Capsule Window -->
-      <rect x="13" y="114" width="84" height="43" rx="16" fill="#181214" opacity="0.24" />
-      <!-- Glowing Gelcaps inside Window -->
-      <ellipse cx="34" cy="134" rx="13" ry="7.5" transform="rotate(-24 34 134)" fill="url(#${uid}_gel)" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1" />
-      <ellipse cx="56" cy="142" rx="14" ry="7.5" transform="rotate(14 56 142)" fill="url(#${uid}_gel)" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1" />
-      <ellipse cx="77" cy="132" rx="12" ry="7" transform="rotate(-15 77 132)" fill="url(#${uid}_gel)" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1" />
-      <ellipse cx="45" cy="126" rx="11" ry="6" transform="rotate(28 45 126)" fill="url(#${uid}_gel)" opacity="0.82" />
-      <ellipse cx="67" cy="145" rx="10" ry="6" transform="rotate(-12 67 145)" fill="url(#${uid}_gel)" opacity="0.88" />
-
-      <!-- Glossy Left Specular Highlight -->
-      <rect x="21" y="42" width="7" height="106" rx="3.5" fill="#ffffff" opacity="0.22" />
-
-      <!-- Mini Marigold Blossom-Cross Emblem on Label -->
-      <g transform="translate(55, 59)" fill="${pal.text}" opacity="0.94">
-        <path d="M0 -9 C3 -9 4 -5.5 2 -2.5 L-2 -2.5 C-4 -5.5 -3 -9 0 -9 Z" />
-        <path d="M0 9 C3 9 4 5.5 2 2.5 L-2 2.5 C-4 5.5 -3 9 0 9 Z" />
-        <path d="M-9 0 C-9 -3 -5.5 -4 -2.5 -2 L-2.5 2 C-5.5 4 -9 3 -9 0 Z" />
-        <path d="M9 0 C9 -3 5.5 -4 2.5 -2 L2.5 2 C5.5 4 9 3 9 0 Z" />
-        <circle cx="0" cy="0" r="1.4" />
-      </g>
-
-      <!-- Drug Label Text -->
-      <text x="55" y="85" text-anchor="middle" fill="${pal.text}" font-size="11.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${labelName}</text>
-      <text x="55" y="99" text-anchor="middle" fill="${pal.text}" opacity="0.78" font-size="7.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${subName}</text>
-    </svg>
+    <div class="real-bottle-wrap">
+      <img class="real-bottle-img" src="${pal.img}" alt="${med.name} pill bottle" />
+      <div class="real-bottle-label" style="color:${pal.text}">
+        <svg class="bottle-mark" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M12 2 C15 2 16 6 14 9 L10 9 C8 6 9 2 12 2 Z" />
+          <path d="M12 22 C15 22 16 18 14 15 L10 15 C8 18 9 22 12 22 Z" />
+          <path d="M2 12 C2 9 6 8 9 10 L9 14 C6 16 2 15 2 12 Z" />
+          <path d="M22 12 C22 9 18 8 15 10 L15 14 C18 16 22 15 22 12 Z" />
+          <circle cx="12" cy="12" r="1.5" />
+        </svg>
+        <strong class="bottle-drug-name">${labelName}</strong>
+        <span class="bottle-drug-sub">${subName}</span>
+      </div>
+    </div>
   `;
 }
 
@@ -270,8 +225,8 @@ function renderBottles() {
   }
 
   const shown = state.meds.slice(0, 3);
-  const tilts = shown.length === 1 ? [0] : shown.length === 2 ? [-9, 9] : [-11, 0, 11];
-  const lifts = shown.length === 3 ? [6, -6, 6] : [0, 0];
+  const tilts = shown.length === 1 ? [0] : shown.length === 2 ? [-8, 8] : [-10, 0, 10];
+  const lifts = shown.length === 3 ? [8, -8, 8] : [0, 0];
 
   shown.forEach((med, idx) => {
     const btn = document.createElement('button');
@@ -279,7 +234,7 @@ function renderBottles() {
     btn.className = 'bottle-btn';
     btn.title = `Inspect ${med.name} OpenFDA Label`;
     btn.style.transform = `rotate(${tilts[idx]}deg) translateY(${lifts[idx] || 0}px)`;
-    btn.innerHTML = buildBottleSVG(med, idx);
+    btn.innerHTML = buildBottleHTML(med, idx);
     btn.addEventListener('click', () => {
       state.openDrawerId = med.id;
       renderMedList();
