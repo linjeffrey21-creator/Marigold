@@ -244,64 +244,117 @@ function renderBottles() {
   });
 }
 
-// Live SVG Interaction Web (editorial curved arcs)
+// Live Precision Interaction Map with Real Photo Medallions & Midpoint Conflict Labels
 function renderConstellation(analysis) {
-  const W = 560, H = 156, cx = W / 2, cy = H / 2;
+  const W = 620, H = 190, cx = W / 2, cy = H / 2 - 4;
   const meds = state.meds;
   if (!meds.length) {
-    interactionGraph.innerHTML = `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#667080" font-size="13" font-weight="600">Add medications to visualize their interaction map</text>`;
+    interactionGraph.innerHTML = `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#667080" font-size="13" font-weight="600">Add medications to visualize their interaction map</text>`;
     return;
   }
 
-  const rx = meds.length <= 2 ? 135 : 185;
-  const ry = meds.length <= 2 ? 16 : 48;
+  // Spread nodes cleanly so photo medallions + labels never crowd
   const pos = meds.map((m, idx) => {
-    const ang = -Math.PI / 2 + (idx / meds.length) * Math.PI * 2;
-    return {
-      med: m,
-      x: meds.length === 1 ? cx : cx + Math.cos(ang) * rx,
-      y: meds.length === 1 ? cy : cy + Math.sin(ang) * ry,
-      worst: 'clear',
-    };
+    let x = cx, y = cy;
+    if (meds.length === 2) {
+      x = idx === 0 ? cx - 155 : cx + 155;
+      y = cy;
+    } else if (meds.length === 3) {
+      const coords = [
+        [cx, 44],
+        [cx - 190, 128],
+        [cx + 190, 128],
+      ];
+      [x, y] = coords[idx];
+    } else if (meds.length > 3) {
+      const ang = -Math.PI / 2 + (idx / meds.length) * Math.PI * 2;
+      x = cx + Math.cos(ang) * 205;
+      y = cy + Math.sin(ang) * 56;
+    }
+    return { med: m, idx, x, y, worst: 'clear' };
   });
 
+  const defs = [
+    `<filter id="nodeShadow" x="-30%" y="-30%" width="160%" height="160%">
+       <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#111317" flood-opacity="0.16" />
+     </filter>`,
+  ];
   const edges = [];
+  const edgeLabels = [];
+
   for (let i = 0; i < pos.length; i++) {
     for (let j = i + 1; j < pos.length; j++) {
       const a = pos[i], b = pos[j];
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const qx = mx + (cx - mx) * 0.22, qy = my + (cy - my) * 0.22;
+      const qx = mx + (cx - mx) * 0.14, qy = my + (cy - my) * 0.14;
       const dPath = `M ${a.x} ${a.y} Q ${qx} ${qy} ${b.x} ${b.y}`;
       const isDup = a.med.ingredient.toLowerCase() === b.med.ingredient.toLowerCase();
       const hit = analysis.interactions.find(
         x => (x.drugA === a.med.name && x.drugB === b.med.name) || (x.drugA === b.med.name && x.drugB === a.med.name)
       );
+
+      // Compute visual midpoint along quadratic curve
+      const lx = 0.25 * a.x + 0.5 * qx + 0.25 * b.x;
+      const ly = 0.25 * a.y + 0.5 * qy + 0.25 * b.y;
+
       if (isDup || hit?.severity === 'major') {
         a.worst = 'major';
         b.worst = 'major';
-        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-width="2.5" stroke-linecap="round" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-opacity="0.18" stroke-width="8" stroke-linecap="round" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#c21d46" stroke-width="2.4" stroke-linecap="round" />`);
+        const tag = isDup ? 'Duplicate' : 'Major risk';
+        edgeLabels.push(`
+          <g>
+            <rect x="${lx - 34}" y="${ly - 10}" width="68" height="20" rx="10" fill="#ffffff" stroke="#f0c2ce" stroke-width="1" />
+            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#b31942" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${tag}</text>
+          </g>`);
       } else if (hit?.severity === 'moderate') {
         if (a.worst !== 'major') a.worst = 'moderate';
         if (b.worst !== 'major') b.worst = 'moderate';
-        edges.push(`<path d="${dPath}" fill="none" stroke="#eab10e" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#eab10e" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#d49806" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />`);
+        edgeLabels.push(`
+          <g>
+            <rect x="${lx - 32}" y="${ly - 10}" width="64" height="20" rx="10" fill="#ffffff" stroke="#f2dfb0" stroke-width="1" />
+            <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" fill="#9a6700" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Caution</text>
+          </g>`);
       } else {
-        edges.push(`<path d="${dPath}" fill="none" stroke="#d5dbe3" stroke-width="1.3" />`);
+        edges.push(`<path d="${dPath}" fill="none" stroke="#cfd6e0" stroke-width="1.5" stroke-dasharray="3 4" />`);
       }
     }
   }
 
   const nodes = pos.map((n) => {
-    const stroke = n.worst === 'major' ? '#c21d46' : n.worst === 'moderate' ? '#eab10e' : '#477da4';
+    const ring = n.worst === 'major' ? '#c21d46' : n.worst === 'moderate' ? '#eab10e' : '#477da4';
+    const pal = BOTTLE_PALETTES[n.idx % BOTTLE_PALETTES.length];
+    const photo = state.medPhotos.get(n.med.id);
+    const clipId = `clip_${n.idx}_${n.med.id.replace(/[^a-z0-9]/g, '')}`;
+    const r = 24;
+    defs.push(`<clipPath id="${clipId}"><circle cx="${n.x}" cy="${n.y}" r="${r - 2.5}" /></clipPath>`);
+
+    const imgOrSwatch = photo && photo !== 'loading' && photo !== 'none'
+      ? `<image href="${photo.url}" x="${n.x - r}" y="${n.y - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" />`
+      : `<circle cx="${n.x}" cy="${n.y}" r="${r - 2.5}" fill="${pal.body}" />
+         <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${pal.text}" font-size="11" font-weight="800">${n.med.name.slice(0, 2).toUpperCase()}</text>`;
+
     const shortName = n.med.name.length > 14 ? n.med.name.slice(0, 13) + '…' : n.med.name;
-    const pillW = Math.max(88, shortName.length * 7.6 + 24);
     return `
-      <g>
-        <rect x="${n.x - pillW / 2}" y="${n.y - 16}" width="${pillW}" height="32" rx="16" fill="#ffffff" stroke="${stroke}" stroke-width="1.8" />
-        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#111317" font-size="12" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
+      <g class="map-node" data-med-id="${n.med.id}" style="cursor:pointer">
+        <circle cx="${n.x}" cy="${n.y}" r="${r + 2}" fill="#ffffff" stroke="${ring}" stroke-width="2.4" filter="url(#nodeShadow)" />
+        ${imgOrSwatch}
+        <rect x="${n.x - 42}" y="${n.y + r + 5}" width="84" height="19" rx="9.5" fill="#ffffff" fill-opacity="0.92" />
+        <text x="${n.x}" y="${n.y + r + 18}" text-anchor="middle" fill="#111317" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${shortName}</text>
       </g>`;
   });
 
-  interactionGraph.innerHTML = edges.join('') + nodes.join('');
+  interactionGraph.innerHTML = `<defs>${defs.join('')}</defs>${edges.join('')}${edgeLabels.join('')}${nodes.join('')}`;
+  interactionGraph.querySelectorAll('.map-node').forEach((g) => {
+    g.addEventListener('click', () => {
+      state.openDrawerId = g.dataset.medId;
+      renderMedList();
+      switchTab('cabinet');
+    });
+  });
 }
 
 function renderMedList() {
@@ -435,28 +488,27 @@ function renderAudit() {
     const card = document.createElement('div');
     card.className = `alert-card ${item.severity}`;
     card.innerHTML = `
-      <div class="alert-top">
-        <div class="alert-visual-pair">
-          ${renderSmallThumb(item.drugA)}
-          <span class="pair-link-icon">×</span>
-          ${renderSmallThumb(item.drugB)}
-          <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
-        </div>
-        <span class="sev-pill">${item.severity === 'major' ? 'Major conflict' : 'Moderate caution'}</span>
+      <div class="pair-stack">
+        ${renderSmallThumb(item.drugA)}
+        ${renderSmallThumb(item.drugB)}
       </div>
-      <h3>${item.title}</h3>
-      <p class="alert-plain">${item.summary}</p>
-      <button class="alert-mech-toggle" type="button">Why this happens</button>
-      <p class="alert-mech hidden"><strong>Clinical mechanism:</strong> ${item.mechanism}</p>
-      <div class="alert-foot">
-        <span class="alert-action-text">Next step: ${item.action}</span>
-        <button class="btn-fix" type="button">Test removing ${item.drugB}</button>
+      <div class="alert-body">
+        <span class="alert-pair">${item.drugA} + ${item.drugB}</span>
+        <h3>${item.title}</h3>
+        <p class="alert-plain">${item.summary}</p>
+        <p class="alert-action-text">${item.action}</p>
+        <button class="alert-mech-toggle" type="button">Clinical mechanism</button>
+        <p class="alert-mech hidden">${item.mechanism}</p>
+      </div>
+      <div class="alert-side">
+        <span class="sev-pill">${item.severity === 'major' ? 'Major conflict' : 'Moderate caution'}</span>
+        <button class="btn-fix" type="button">Test without ${item.drugB}</button>
       </div>`;
     const mechToggle = card.querySelector('.alert-mech-toggle');
     const mechText = card.querySelector('.alert-mech');
     mechToggle.addEventListener('click', () => {
-      const open = mechText.classList.toggle('hidden');
-      mechToggle.textContent = open ? 'Why this happens' : 'Hide clinical mechanism';
+      const hidden = mechText.classList.toggle('hidden');
+      mechToggle.textContent = hidden ? 'Clinical mechanism' : 'Hide mechanism';
     });
     card.querySelector('.btn-fix').addEventListener('click', () => {
       state.meds = state.meds.filter(m => m.name !== item.drugB);
@@ -476,14 +528,17 @@ function renderAudit() {
   if (analysis.foodAlerts.length) {
     const head = document.createElement('span');
     head.className = 'mini-label';
-    head.textContent = 'Food, Alcohol & Timing Notes';
+    head.textContent = 'Food, alcohol & timing notes';
     foodContainer.appendChild(head);
+    const grid = document.createElement('div');
+    grid.className = 'food-grid';
     for (const f of analysis.foodAlerts) {
       const fc = document.createElement('div');
       fc.className = 'food-card';
-      fc.innerHTML = `<strong>${f.drug}</strong><span>${f.warning}</span>`;
-      foodContainer.appendChild(fc);
+      fc.innerHTML = `${renderSmallThumb(f.drug, 'slot-thumb', 'slot-swatch')}<div><strong>${f.drug}</strong><span>${f.warning}</span></div>`;
+      grid.appendChild(fc);
     }
+    foodContainer.appendChild(grid);
   }
 
   scheduleGrid.innerHTML = '';
